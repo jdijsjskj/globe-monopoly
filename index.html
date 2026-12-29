@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#07182e;color:#eef6ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-body{min-height:100dvh;overscroll-behavior:none;background:radial-gradient(1200px 700px at 50% -10%,#17507e 0,#0a2a4a 45%,#051426 100%);min-height:100vh}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior:none;background:radial-gradient(1200px 700px at 50% -10%,#17507e 0,#0a2a4a 45%,#051426 100%)}
 header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;max-width:1280px;margin:0 auto}
 h1{font-size:20px;margin:0;letter-spacing:1px}
 h1 .gold{color:#ffd34d}
@@ -54,12 +54,12 @@ button.small{padding:8px 11px;font-size:12.5px;border-radius:8px;min-height:42px
 .turnFlash{animation:turnFlash .8s}@keyframes turnFlash{0%{transform:scale(1.18);color:#ffd34d}100%{transform:scale(1)}}
 .shake{animation:shakeX .4s}@keyframes shakeX{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .modal.show .mbox{animation:popIn .22s ease-out}@keyframes popIn{from{transform:scale(.88) translateY(14px);opacity:0}}
-.die.pop{animation:diePop .35s}@keyframes diePop{40%{transform:scale(1.22) rotate(4deg)}}
+.die.pop{animation:diePop .5s}@keyframes diePop{40%{transform:scale(1.22) rotate(4deg)}}
 button{touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .05s}
 button:active:not(:disabled){transform:translateY(2px) scale(.97)}
 #diceRow{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0}
 .die{width:68px;height:68px;background:linear-gradient(145deg,#ffffff,#cfd9e4);border-radius:13px;position:relative;box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 -4px 8px rgba(0,0,0,.18)}
-.die.rolling{animation:shake .12s infinite}
+.die.rolling{animation:shake .17s infinite}
 @keyframes shake{0%{transform:rotate(-7deg) translateY(-2px)}50%{transform:rotate(6deg) translateY(2px)}100%{transform:rotate(-5deg)}}
 .pip{position:absolute;width:11px;height:11px;border-radius:50%;background:#18324d;box-shadow:inset 0 2px 3px rgba(0,0,0,.6);transform:translate(-50%,-50%)}
 #ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -116,6 +116,183 @@ body.fs-sim #log{height:80px}
 body.fs-sim .die{width:44px;height:44px}
 #fsExit{display:none;position:fixed;right:10px;bottom:10px;z-index:80}
 body.fs-sim #fsExit{display:block}
+
+/* ===== 全布局打磨：竖屏/横屏/全屏/菜单/大厅/弹窗 ===== */
+select,input[type=number],input[type=text]{font-size:16px;min-height:44px}
+.setRow>span{flex:0 0 auto}.setRow>select,.setRow>input{flex:0 1 200px;min-width:0}
+.mbox{padding:14px}.mbox button{min-height:46px}
+.mbtns{bottom:-14px;padding:10px 0 2px;z-index:2}.mbtns button{flex:1 1 140px}
+#startBtn{min-height:52px}.menuBtn{min-height:54px}
+.assetRow{flex-wrap:wrap}.assetRow button{min-height:42px;padding:8px 10px}
+#onlinePanel{flex-direction:column}
+#lobbyList{order:2;max-height:120px;overflow-y:auto;line-height:1.6}
+#sigBox{order:3}#onlinePanel .menuBtn{order:4}
+#sigBox textarea{height:48px!important}
+#sigBox button{min-height:44px;margin-top:4px}
+
+/* 竖屏：顶栏单行、棋盘不溢出、操作卡紧跟棋盘、玩家2x2 */
+@media(max-width:900px) and (orientation:portrait){
+ html,body{overflow-x:hidden}
+ header{padding:6px 8px;gap:6px;flex-wrap:nowrap}
+ header>div:first-child{flex:0 1 auto;min-width:0}
+ h1{font-size:14px;letter-spacing:0;white-space:nowrap}
+ .hbtns{flex:0 0 auto;white-space:nowrap}
+ .hbtns button{margin-left:4px;padding:6px;font-size:11px;min-height:38px;border-radius:8px}
+ #layout{padding:0 7px 12px;gap:10px}
+ #board{display:block;margin:0 auto;width:calc(100vw - 14px);height:calc(100vw - 14px)}
+ @supports(width:min(1px,2px)){#board{width:min(calc(100vw - 14px),calc(100vh - 330px));height:min(calc(100vw - 14px),calc(100vh - 330px))}}
+ #boardWrap>div{display:none}
+ #side{gap:10px}#side>.card{margin-bottom:10px}
+ #ctrlCard{order:1;position:static;padding:8px 10px}
+ #side>.card:first-child{order:2}
+ #side>.card:last-child{order:3;margin-bottom:0}
+ #turnBar{font-size:14px}
+ #coach{font-size:12px;line-height:1.4;padding:5px 8px;margin-top:6px;max-height:38px;overflow:hidden}
+ #diceRow{margin:6px 0}.die{width:52px;height:52px;border-radius:11px}.pip{width:9px;height:9px}
+ #ctrl{gap:0}
+ #ctrl button{flex:1 1 21%;margin:0 3px 6px;padding:8px 2px;font-size:12px;min-height:44px;white-space:nowrap}
+ #rollBtn{flex:1 1 100%;margin:0 3px 6px;font-size:17px;padding:11px;min-height:52px}
+ #players{flex-direction:row;flex-wrap:wrap;overflow:visible;gap:0;padding:8px 0 0}
+ .pcard{flex:1 1 44%;min-width:0;margin:0 3px 6px;padding:6px 7px;gap:6px}
+ .avatar{width:30px;height:30px;flex:0 0 30px;font-size:16px}
+ .pname{font-size:13px}.pmeta{font-size:10px}.pmoney{font-size:13px}.pmoney small{font-size:9px}
+ #log{height:84px;font-size:11.5px;-webkit-overflow-scrolling:touch}
+ #copyLogBtn{min-height:32px;padding:4px 8px;font-size:11px}
+ #toast{top:52px;bottom:auto;font-size:14px;padding:9px 14px}
+ .modal{padding:10px}.mbox{padding:14px 12px;max-height:94vh;max-height:94dvh}
+ .menuBtn{padding:13px;margin:7px 0;font-size:16px}
+ body.fs-sim .pcard{flex:none}body.fs-sim #ctrlCard{order:0}
+}
+@media(max-width:900px) and (max-height:760px) and (orientation:portrait){
+ #startModal .mbox>div:first-child{font-size:28px}
+ #startModal .mbox h2{font-size:19px}
+ #startModal .mbox>p{font-size:12.5px;line-height:1.45;margin:6px 0}
+ .setRow{margin:6px 0}.menuBtn{padding:11px;margin:6px 0;font-size:16px;min-height:50px}
+ #startModal .mbox>p:last-of-type{display:none}
+}
+
+/* 横屏（重点）：棋盘按剩余高度、右栏操作卡置顶首屏、玩家2x2、菜单双列 */
+@media(orientation:landscape) and (max-height:600px){
+ header{height:42px;padding:3px 10px}
+ .hbtns{display:flex;gap:6px}.hbtns button{margin-left:0;min-height:36px;padding:6px 9px}
+ #layout{height:calc(100vh - 42px);height:calc(100dvh - 42px);align-items:center;gap:10px;padding:4px 6px;
+  padding-left:calc(6px + env(safe-area-inset-left));padding-right:calc(6px + env(safe-area-inset-right))}
+ #boardWrap>div{display:none}
+ #board{width:calc(100vh - 52px);height:calc(100vh - 52px);
+  width:min(calc(100dvh - 52px),calc(100vw - 330px));height:min(calc(100dvh - 52px),calc(100vw - 330px))}
+ #side{width:300px;flex:0 0 300px;height:100%;max-height:none;gap:7px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+ #side>.card{padding:7px 9px;margin-bottom:7px}
+ #ctrlCard{order:-1}
+ #players{flex-direction:row;flex-wrap:wrap;overflow:visible;gap:0;padding:8px 0 0}
+ .pcard{flex:1 1 44%;min-width:0;margin:0 3px 5px;padding:5px 6px;gap:5px}
+ .avatar{width:27px;height:27px;flex:0 0 27px;font-size:14px}
+ .pname{font-size:12px}.pmeta{display:none}.pmoney{font-size:12.5px}.pmoney small{display:none}
+ #turnBar{font-size:14px}
+ #coach{font-size:12px;line-height:1.35;padding:5px 7px;margin-top:5px;max-height:34px;overflow:hidden}
+ #diceRow{margin:5px 0}.die{width:46px;height:46px}.pip{width:8px;height:8px}
+ #ctrl{gap:0}
+ #ctrl button{flex:1 1 44%;margin:0 3px 6px;min-height:42px;padding:7px 5px;font-size:13px;white-space:nowrap}
+ #rollBtn{flex:1 1 100%;min-height:50px;font-size:16px;padding:9px}
+ #log{height:64px}
+ #toast{bottom:12px;font-size:14px;padding:8px 14px;max-width:70vw}
+ .modal{padding:8px}
+ .mbox{max-width:640px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:12px 16px}
+ #startModal .mbox{max-width:780px}
+ #startModal .mbox>div:first-child{display:none}
+ #startModal .mbox h2{text-align:center;font-size:19px;margin:0}
+ #startModal .mbox>p{display:none}
+ .setRow{margin:5px 0}
+ #mainMenu{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+ #mainMenu .menuBtn{flex:1 1 44%;margin:0;padding:10px;min-height:50px;font-size:16px}
+ #onlinePanel h2{font-size:17px;text-align:center}
+ #onlinePanel p{font-size:12px;margin:0;text-align:center}
+ #lobbyList{max-height:64px;padding:7px 12px}
+ #sigBox{margin-top:0!important;padding:8px 12px!important}
+ #sigBox textarea{height:40px!important}
+ #netStatus{text-align:center;font-size:12.5px;min-height:16px}
+ .mbtns{bottom:-12px}
+}
+/* 真全屏横屏：顶栏只留悬浮退出，棋盘吃满高度 */
+:fullscreen header{position:fixed;top:4px;right:6px;z-index:45;height:auto;padding:0}
+:fullscreen header>div:first-child{display:none}
+:fullscreen .hbtns button:not(#fsBtn){display:none}
+:fullscreen #layout{height:100vh;height:100dvh}
+:fullscreen #board{width:calc(100vh - 10px);height:calc(100vh - 10px);
+ width:min(calc(100dvh - 10px),calc(100vw - 330px));height:min(calc(100dvh - 10px),calc(100vw - 330px))}
+:fullscreen #side{padding-top:46px}
+:-webkit-full-screen header{position:fixed;top:4px;right:6px;z-index:45;height:auto;padding:0}
+:-webkit-full-screen header>div:first-child{display:none}
+:-webkit-full-screen .hbtns button:not(#fsBtn){display:none}
+:-webkit-full-screen #layout{height:100vh}
+:-webkit-full-screen #board{width:calc(100vh - 10px);height:calc(100vh - 10px)}
+:-webkit-full-screen #side{padding-top:46px}
+
+/* 旋转兜底：旧浏览器兜底尺寸，弹窗/toast/退出一起转，右栏同横屏排布 */
+body.fs-sim #layout{width:100vh;height:100vw;width:100dvh;height:100dvw;align-items:center;gap:10px}
+body.fs-sim #boardWrap>div{display:none}
+body.fs-sim #board{width:calc(100vw - 10px);height:calc(100vw - 10px);
+ width:min(calc(100dvw - 10px),calc(100dvh - 330px));height:min(calc(100dvw - 10px),calc(100dvh - 330px))}
+body.fs-sim #side{width:300px;flex:0 0 300px;height:calc(100vw - 8px);max-height:none;gap:7px}
+body.fs-sim #side>.card{padding:7px 9px;margin-bottom:7px}
+body.fs-sim #ctrlCard{order:-1}
+body.fs-sim #players{flex-direction:row;flex-wrap:wrap;overflow:visible;gap:0;padding:8px 0 0}
+body.fs-sim .pcard{flex:1 1 44%;min-width:0;margin:0 3px 5px;padding:5px 6px;gap:5px}
+body.fs-sim .avatar{width:27px;height:27px;flex:0 0 27px;font-size:14px}
+body.fs-sim .pname{font-size:12px}body.fs-sim .pmeta{display:none}
+body.fs-sim .pmoney{font-size:12.5px}body.fs-sim .pmoney small{display:none}
+body.fs-sim #turnBar{font-size:14px}
+body.fs-sim #coach{font-size:12px;line-height:1.35;padding:5px 7px;margin-top:5px;max-height:34px;overflow:hidden}
+body.fs-sim #diceRow{margin:5px 0}
+body.fs-sim .die{width:46px;height:46px}body.fs-sim .pip{width:8px;height:8px}
+body.fs-sim #ctrl{gap:0}
+body.fs-sim #ctrl button{flex:1 1 44%;margin:0 3px 6px;min-height:42px;padding:7px 5px;font-size:13px;white-space:nowrap}
+body.fs-sim #rollBtn{flex:1 1 100%;min-height:50px;font-size:16px;padding:9px}
+body.fs-sim #log{height:64px}
+body.fs-sim .modal{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height:100vw;width:100dvh;height:100dvw;
+ transform:translate(-50%,-50%) rotate(90deg);padding:8px}
+body.fs-sim .mbox{max-width:640px;max-height:calc(100vw - 16px);padding:12px 16px}
+body.fs-sim #startModal .mbox{max-width:780px}
+body.fs-sim #startModal .mbox>div:first-child{display:none}
+body.fs-sim #startModal .mbox h2{text-align:center;font-size:19px;margin:0}
+body.fs-sim #startModal .mbox>p{display:none}
+body.fs-sim .setRow{margin:5px 0}
+body.fs-sim #mainMenu{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+body.fs-sim #mainMenu .menuBtn{flex:1 1 44%;margin:0;padding:10px;min-height:50px;font-size:16px}
+body.fs-sim #onlinePanel h2{font-size:17px;text-align:center}
+body.fs-sim #onlinePanel p{font-size:12px;margin:0;text-align:center}
+body.fs-sim #lobbyList{max-height:64px;padding:7px 12px}
+body.fs-sim #sigBox{margin-top:0!important;padding:8px 12px!important}
+body.fs-sim #sigBox textarea{height:40px!important}
+body.fs-sim #netStatus{text-align:center;font-size:12.5px;min-height:16px}
+body.fs-sim .mbtns{bottom:-12px}
+body.fs-sim #toast{transform:translateX(-50%) rotate(90deg);bottom:46%;font-size:14px;max-width:80vh}
+body.fs-sim #fsExit{transform:rotate(90deg);right:auto;left:14px;bottom:40px;min-height:44px}
+.pcard{max-width:calc(50% - 6px)}
+
+/* ===== 机会/命运抽牌动画 ===== */
+#cardDraw{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;pointer-events:none;background:rgba(2,10,22,.45)}
+#cardDraw.show{display:flex}
+.cdStage{position:relative;width:190px;height:260px;perspective:800px}
+.cdBack{position:absolute;inset:0;border-radius:16px;border:3px solid #ffd34d;
+ background:repeating-linear-gradient(45deg,#123c63 0 14px,#0d2f50 14px 28px);
+ box-shadow:0 18px 40px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-size:64px}
+#cardDraw.show .cdBack1{animation:cdShuffle1 .55s ease-in-out}
+#cardDraw.show .cdBack2{animation:cdShuffle2 .55s ease-in-out}
+@keyframes cdShuffle1{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(-46px,-14px) rotate(-13deg)}60%{transform:translate(30px,8px) rotate(9deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes cdShuffle2{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(46px,-10px) rotate(13deg)}60%{transform:translate(-30px,10px) rotate(-9deg)}100%{transform:translate(0,0) rotate(0)}}
+.cdCard{position:absolute;inset:0;border-radius:16px;padding:18px 16px;text-align:center;opacity:0;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+ box-shadow:0 22px 50px rgba(0,0,0,.65),0 0 34px rgba(255,211,77,.55)}
+.cdCard.chance{background:linear-gradient(165deg,#fff7dd,#ffe29a);border:3px solid #f39c12;color:#5b3a00}
+.cdCard.fate{background:linear-gradient(165deg,#2b1055,#5b2a86);border:3px solid #c39bd3;color:#f3e8ff}
+#cardDraw.show .cdCard{animation:cdFlip .6s .55s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes cdFlip{0%{opacity:0;transform:rotateY(90deg) scale(.7) translateY(30px)}55%{opacity:1;transform:rotateY(-12deg) scale(1.06)}100%{opacity:1;transform:rotateY(0) scale(1)}}
+.cdIcon{font-size:56px;line-height:1}
+.cdTitle{font-size:24px;font-weight:900;letter-spacing:4px}
+.cdText{font-size:16px;font-weight:700;line-height:1.55}
+.cdWho{font-size:12px;opacity:.75}
+body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+@media(orientation:landscape) and (max-height:600px){.cdStage{width:160px;height:218px}.cdIcon{font-size:42px}.cdTitle{font-size:20px}.cdText{font-size:14px}}
 </style>
 </head>
 <body>
@@ -154,7 +331,7 @@ body.fs-sim #fsExit{display:block}
  <div style="font-size:44px">🌍</div>
  <h2>环球大富翁 · 国家收租</h2>
  <p>掷骰环游世界，买下<b style="color:#ffd34d">泰国、法国、日本、中国、美国</b>等国家，<br>建设城市升级地标，别人踩到你的国家就要交<b style="color:#ffd34d">过境租金</b>！<br>集齐同色地区租金翻倍，建满超级地标租金暴涨。</p>
- <div class="setRow"><span>AI 对手数量</span><select id="aiCount"><option value="1">1 个</option><option value="2">2 个</option><option value="3" selected>3 个</option></select></div>
+ <div class="setRow"><span>AI 对手数量</span><select id="aiCount"><option value="1">1 个</option><option value="2">2 个</option><option value="3" selected>3 个</option><option value="4">4 个</option></select></div>
  <div class="setRow"><span>初始资金</span><select id="startMoney"><option value="10000">¥10,000（快节奏）</option><option value="15000" selected>¥15,000（经典）</option><option value="25000">¥25,000（富豪局）</option></select></div>
  <div class="setRow"><span>你的座驾</span><select id="myToken"><option value="✈️">✈️ 飞机</option><option value="🚀">🚀 火箭</option><option value="🚢">🚢 游轮</option><option value="🚗">🚗 跑车</option><option value="🚁">🚁 直升机</option></select></div>
  <div id="mainMenu">
@@ -166,7 +343,7 @@ body.fs-sim #fsExit{display:block}
  <div id="onlinePanel" style="display:none">
   <h2 style="margin:4px 0">🌐 联机大厅</h2>
   <p style="font-size:13px">每人用自己手机打开同一网址。<br>房主创建房间发房间码，朋友输码加入同一局。</p>
-  <div id="lobbyList" style="text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.9">👑 房主：你<br><span style="color:#8fb8da">等待朋友加入…（最多4人，空位AI补）</span></div>
+  <div id="lobbyList" style="text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.9">👑 房主：你<br><span style="color:#8fb8da">等待朋友加入…（最多5人，几位真人就几人开局，不补AI）</span></div>
  </div>
  <div class="setRow" style="display:none"><span>游戏模式</span><select id="modeSel"><option value="solo" selected>单机打 AI</option><option value="host">🌐 创建联机房间（房主）</option><option value="join">🌐 加入联机房间</option></select></div>
  <div class="setRow" id="roomRow" style="display:none"><span>邀请码</span><input id="roomCode" type="text" placeholder="粘贴房主的邀请码" style="text-transform:uppercase;width:170px;padding:8px;border-radius:8px;border:1px solid #5aa7e8;background:#0a2a4a;color:#fff"></div>
@@ -183,6 +360,7 @@ body.fs-sim #fsExit{display:block}
 
 <div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
 <div id="toast"></div>
+<div id="cardDraw"><div class="cdStage"><div class="cdBack cdBack1">🃏</div><div class="cdBack cdBack2">🃏</div><div class="cdCard" id="cdCard"><div class="cdIcon" id="cdIcon">❓</div><div class="cdTitle" id="cdTitle">机会</div><div class="cdText" id="cdText"></div><div class="cdWho" id="cdWho"></div></div></div></div>
 <button id="fsExit" class="gold small">⛶ 退出横屏</button>
 
 <script>
@@ -246,17 +424,18 @@ var CODES={"泰国":"th","越南":"vn","印度尼西亚":"id","印度":"in","土
 TILES.forEach(function(t){if(t.type==="country"&&CODES[t.name]){var im=new Image();im.crossOrigin="anonymous";im.onload=function(){t._img=im;drawStatic()};im.src="https://flagcdn.com/w160/"+CODES[t.name]+".png"}});
 
 /* ---------- 全局状态 ---------- */
-var G=null, SPEED=1.35, SOUND=true, particles=[], floaters=[], planeT=0;
+var G=null, SPEED=1, SOUND=true, particles=[], floaters=[], planeT=0;
 var NET={mode:"solo",peer:null,conns:[],hostConn:null,myIdx:0,code:"",started:false,guestNames:[]};
 function newGame(aiCount,startMoney,myToken,myName,humanList){
  var defs=[{name:myName||"Victor",token:myToken||"✈️",color:"#e74c3c",isAI:false},
   {name:"阿强",token:"🚀",color:"#2980d9",isAI:true,pers:0.6},
   {name:"小美",token:"🚢",color:"#27ae60",isAI:true,pers:1},
-  {name:"老陈",token:"🚗",color:"#8e44ad",isAI:true,pers:1.6}];
+  {name:"老陈",token:"🚗",color:"#8e44ad",isAI:true,pers:1.6},
+  {name:"小雪",token:"🚁",color:"#e67e22",isAI:true,pers:0.85}];
  var players=[];
  if(humanList){ // 联机: humanList=[{name,token,remote,connId}], 其余AI补满到 aiCount 总人数目标
    humanList.forEach(function(h,i){players.push({name:h.name,token:h.token,color:defs[i].color,isAI:false,remote:!!h.remote,connId:h.connId||"",money:startMoney,pos:0,jail:false,jailTurns:0,jailCards:0,bankrupt:false,pers:1,stats:{rentIn:0,rentOut:0,buys:0}})});
-   var aiNames=[["阿强","🚀",0.6],["小美","🚢",1],["老陈","🚗",1.6]];
+   var aiNames=[["阿强","🚀",0.6],["小美","🚢",1],["老陈","🚗",1.6],["小雪","🚁",0.85]];
    for(var i=players.length;i<aiCount;i++){var a=aiNames[i-1]||aiNames[0];players.push({name:a[0],token:a[1],color:defs[i].color,isAI:true,remote:false,money:startMoney,pos:0,jail:false,jailTurns:0,jailCards:0,bankrupt:false,pers:a[2],stats:{rentIn:0,rentOut:0,buys:0}})}
  }else{
    players.push(mkP(defs[0],startMoney));
@@ -368,18 +547,17 @@ function drawTileBase(c,i){
  var w2=(r.side===1||r.side===3)?r.h:r.w,h2=(r.side===1||r.side===3)?r.w:r.h;
  c.textAlign="center";c.fillStyle="#263238";
  var corner=(i%10===0);
- if(t.type==="country"&&t._img){var fw=Math.min(52,w2-14);c.save();rr(c,-fw/2,-h2/2+band+5,fw,fw*0.62,4);c.clip();c.drawImage(t._img,-fw/2,-h2/2+band+5,fw,fw*0.62);c.restore();
+ if(t.type==="country"&&t._img){var fw=Math.min(44,w2-14);c.save();rr(c,-fw/2,-h2/2+band+5,fw,fw*0.62,4);c.clip();c.drawImage(t._img,-fw/2,-h2/2+band+5,fw,fw*0.62);c.restore();
    c.strokeStyle="rgba(0,0,0,.3)";rr(c,-fw/2,-h2/2+band+5,fw,fw*0.62,4);c.stroke();}
- else{c.font=(corner?"52px":"34px")+" serif";c.fillText(t.flag||t.icon||"",0,-h2/2+band+(corner?58:40))}
- c.font="900 "+(corner?23:(t.name.length>4?18:20))+"px 'PingFang SC','Microsoft YaHei',sans-serif";
- c.fillStyle="#1c2b36";c.fillText(t.name,0,corner?38:16);
- if(isProp(t)){c.font="900 17px sans-serif";c.fillStyle="#9a6206";c.fillText(fmt(t.price),0,38)}
- else if(t.type==="tax"){c.font="700 15px sans-serif";c.fillStyle="#c0392b";c.fillText("付 "+fmt(t.amount),0,38)}
- else if(t.type==="go"){c.font="700 16px sans-serif";c.fillStyle="#1e8449";c.fillText("过此领 ¥2,000",0,64)}
- else if(t.type==="jail"){c.font="13px sans-serif";c.fillStyle="#555";c.fillText("探监 / 被扣留",0,60)}
- else if(t.type==="parking"){c.font="13px sans-serif";c.fillStyle="#555";c.fillText("拿走奖金池",0,60)}
- else if(t.type==="gotojail"){c.font="13px sans-serif";c.fillStyle="#c0392b";c.fillText("直接进海关",0,60)}
- if(t.mark){c.font="19px serif";c.fillText(t.mark,w2/2-14,-h2/2+band+20)}
+ else{c.font=(corner?"52px":"28px")+" serif";c.fillText(t.flag||t.icon||"",0,corner?-8:-22)}
+ c.font="900 "+(corner?23:(t.name.length>=5?15:(t.name.length===4?17:20)))+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+ c.fillStyle="#1c2b36";c.fillText(t.name,0,corner?64:58);
+ if(isProp(t)){c.font="900 16px sans-serif";c.fillStyle="#ffffff";c.fillText(fmt(t.price),0,-57)}
+ else if(t.type==="tax"){c.font="700 15px sans-serif";c.fillStyle="#c0392b";c.fillText("付 "+fmt(t.amount),0,34)}
+ else if(t.type==="go"){c.font="700 16px sans-serif";c.fillStyle="#1e8449";c.fillText("过此领 ¥2,000",0,-58)}
+ else if(t.type==="jail"){c.font="13px sans-serif";c.fillStyle="#555";c.fillText("探监 / 被扣留",0,-58)}
+ else if(t.type==="parking"){c.font="13px sans-serif";c.fillStyle="#555";c.fillText("拿走奖金池",0,-58)}
+ else if(t.type==="gotojail"){c.font="13px sans-serif";c.fillStyle="#c0392b";c.fillText("直接进海关",0,-58)}
  c.restore();
 }
 function drawDynamic(){
@@ -395,36 +573,34 @@ function drawDynamic(){
  /* 建筑模型层 + 归属 */
  for(var i=0;i<40;i++){var t=TILES[i],pr=G.props[i];if(!isProp(t)||pr.owner<0)continue;
   var r=tileRect(i),owner=G.players[pr.owner];
-  ctx.strokeStyle=owner.color;ctx.lineWidth=6;ctx.strokeRect(r.x+3,r.y+3,r.w-6,r.h-6);
+  ctx.strokeStyle=owner.color;ctx.lineWidth=4;ctx.strokeRect(r.x+2,r.y+2,r.w-4,r.h-4);
   if(pr.mortgaged){ctx.fillStyle="rgba(60,60,60,.55)";ctx.fillRect(r.x,r.y,r.w,r.h);
    ctx.fillStyle="#fff";ctx.font="700 16px sans-serif";ctx.textAlign="center";ctx.fillText("已抵押",r.x+r.w/2,r.y+r.h/2);continue}
   if(t.type==="country"&&pr.houses>0){
    var n=pr.houses,hotel=n===5,count=hotel?1:n;
-   for(var k=0;k<count;k++){
-    var bw=hotel?30:17,bh=hotel?58:(20+n*7+((i*13+k*7)%9));
-    var bx,by;
-    if(r.side===0){bx=r.x+6+k*(r.w-12)/Math.max(count,1);by=r.y+24}
-    else if(r.side===2){bx=r.x+6+k*(r.w-12)/Math.max(count,1);by=r.y+r.h-4}
-    else if(r.side===1){bx=r.x+r.w-24;by=r.y+16+k*(r.h-10)/Math.max(count,1)}
-    else{bx=r.x+4;by=r.y+16+k*(r.h-10)/Math.max(count,1)}
-    drawBuilding(ctx,bx,by,bw,bh,hotel?"#c0392b":GROUPS[t.group].color,i*3+k,hotel);
-   }
+   ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);
+   ctx.rotate(r.side===1?Math.PI/2:(r.side===3?-Math.PI/2:(r.side===2?Math.PI:0)));
+   var bw=hotel?26:14,bh=hotel?26:13+n*3,tot=count*bw+(count-1)*3;
+   for(var k=0;k<count;k++)
+    drawBuilding(ctx,-tot/2+k*(bw+3),-49,bw,bh,hotel?"#c0392b":GROUPS[t.group].color,i*3+k,hotel);
+   ctx.restore();
   }
-  /* 业主旗 */
-  ctx.fillStyle=owner.color;ctx.beginPath();ctx.arc(r.x+13,r.y+13,9,0,7);ctx.fill();
-  ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
  }
  /* 当前格高亮 */
- if(!G.over){var cr=tileRect(cur().pos);ctx.strokeStyle="rgba(255,211,77,"+(0.55+0.4*Math.sin(Date.now()/220))+")";ctx.lineWidth=5;ctx.strokeRect(cr.x+4,cr.y+4,cr.w-8,cr.h-8)}
+ if(!G.over){var cr=tileRect(cur().pos);ctx.strokeStyle="rgba(255,211,77,"+(0.55+0.4*Math.sin(Date.now()/220))+")";ctx.lineWidth=3;ctx.strokeRect(cr.x+3,cr.y+3,cr.w-6,cr.h-6)}
  /* 棋子层：同格聚在方格正中间，立体棋子+名字标签 */
  var byTile={};
- G.players.forEach(function(p,idx){if(p.bankrupt)return;(byTile[p.pos]=byTile[p.pos]||[]).push(idx)});
- var cluster={1:[[0,0]],2:[[-21,0],[21,0]],3:[[-22,12],[22,12],[0,-20]],4:[[-21,-19],[21,-19],[-21,21],[21,21]]};
- G.players.forEach(function(p,idx){if(p.bankrupt)return;
-  var d=p.disp||tileCenter(p.pos);if(!p._rd)p._rd={x:d.x,y:d.y};p._rd.x+=(d.x-p._rd.x)*0.4;p._rd.y+=(d.y-p._rd.y)*0.4;
-  var mates=byTile[p.pos],slot=mates.indexOf(idx),off=cluster[mates.length][slot];
-  var big=mates.length===1,R=big?27:21;
-  var x=p._rd.x+off[0],y=p._rd.y+off[1]-(p.hop||0);
+ G.players.forEach(function(p,idx){if(p.bankrupt||p._moving)return;(byTile[p.pos]=byTile[p.pos]||[]).push(idx)});
+ var cluster={1:[[0,0]],2:[[-19,0],[19,0]],3:[[-20,13],[20,13],[0,-17]],4:[[-19,-16],[19,-16],[-19,17],[19,17]],5:[[-20,-16],[20,-16],[0,0],[-20,18],[20,18]]};
+ var _labels=[],_order=G.players.map(function(_,i){return i}).sort(function(a,b){return (G.turn===a?1:0)-(G.turn===b?1:0)});
+ _order.forEach(function(idx){var p=G.players[idx];if(p.bankrupt)return;
+  var d=p.disp||tileCenter(p.pos);if(!p._rd)p._rd={x:d.x,y:d.y,ox:0,oy:0};
+  p._rd.x+=(d.x-p._rd.x)*0.35;p._rd.y+=(d.y-p._rd.y)*0.35;
+  var mates=p._moving?[idx]:(byTile[p.pos]||[idx]),slot=mates.indexOf(idx),off=cluster[mates.length][slot].slice();
+  var _side=tileRect(p.pos).side;if(_side===1||_side===3)off=[off[1],off[0]];
+  p._rd.ox+=(off[0]-p._rd.ox)*0.2;p._rd.oy+=(off[1]-p._rd.oy)*0.2;
+  var big=mates.length===1&&!p._moving,R=big?24:(mates.length>=5?16:18);
+  var x=p._rd.x+p._rd.ox,y=p._rd.y+p._rd.oy-(p.hop||0);
   var mine=G.turn===idx&&!G.over;
   /* 当前玩家光圈 */
   if(mine){ctx.strokeStyle="rgba(255,211,77,"+(0.6+0.4*Math.sin(Date.now()/200))+")";ctx.lineWidth=4;
@@ -445,17 +621,20 @@ function drawDynamic(){
   hg.addColorStop(0,"#ffffff");hg.addColorStop(.4,shade(p.color,55));hg.addColorStop(1,shade(p.color,-40));
   ctx.fillStyle=hg;ctx.beginPath();ctx.arc(x,y-R*0.55,R*0.78,0,7);ctx.fill();
   ctx.strokeStyle=mine?"#ffd34d":"#fff";ctx.lineWidth=mine?4:2.5;ctx.stroke();
-  ctx.font=(big?30:23)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.font=(big?26:20)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText(p.token,x,y-R*0.52);ctx.textBaseline="alphabetic";
-  /* 名字标签 */
-  var label=p.name.slice(0,4);ctx.font="700 15px sans-serif";
-  var tw=ctx.measureText(label).width+12;
-  ctx.fillStyle="rgba(4,18,36,.88)";ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(x-tw/2,y+R*1.08,tw,20,9);else ctx.rect(x-tw/2,y+R*1.08,tw,20);
-  ctx.fill();ctx.strokeStyle=p.color;ctx.lineWidth=1.8;ctx.stroke();
-  ctx.fillStyle="#fff";ctx.fillText(label,x,y+R*1.08+15);
-  if(p.jail){ctx.font="16px serif";ctx.fillText("🔒",x+R*0.85,y-R*1.15)}
+  /* 名字标签：收集后第二遍画，永远在棋子之上 */
+  (function(x,y,R,big,p){_labels.push(function(){
+   var label=p.name.slice(0,big?4:2);ctx.font="700 "+(big?15:12)+"px sans-serif";
+   var tw=Math.min(ctx.measureText(label).width+10,big?72:38),th=big?20:17;
+   ctx.fillStyle="rgba(4,18,36,.9)";ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(x-tw/2,y+R*1.08,tw,th,8);else ctx.rect(x-tw/2,y+R*1.08,tw,th);
+   ctx.fill();ctx.strokeStyle=p.color;ctx.lineWidth=1.8;ctx.stroke();
+   ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(label,x,y+R*1.08+th-5);
+  })})(x,y,R,big,p);
+  if(p.jail){ctx.font="15px serif";ctx.fillText("🔒",x+R*0.75,y-R*0.1)}
  });
+ _labels.forEach(function(f){f()});
  /* 粒子+飘字 */
  particles=particles.filter(function(pt){pt.x+=pt.vx;pt.y+=pt.vy;pt.vy+=0.14;pt.life--;
   ctx.globalAlpha=Math.max(pt.life/50,0);ctx.fillStyle=pt.color;ctx.fillRect(pt.x,pt.y,pt.s,pt.s);ctx.globalAlpha=1;return pt.life>0});
@@ -464,7 +643,7 @@ function drawDynamic(){
   ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);ctx.globalAlpha=1;return f.life>0});
  requestAnimationFrame(drawDynamic);
 }
-function burst(x,y,color){for(var i=0;i<42;i++)particles.push({x:x,y:y,vx:(Math.random()-0.5)*9,vy:-Math.random()*8-2,s:3+Math.random()*5,color:color||["#ffd34d","#e74c3c","#2ecc71","#3498db"][i%4],life:44+Math.random()*26})}
+function burst(x,y,color){for(var i=0;i<26;i++)particles.push({x:x,y:y,vx:(Math.random()-0.5)*9,vy:-Math.random()*8-2,s:3+Math.random()*5,color:color||["#ffd34d","#e74c3c","#2ecc71","#3498db"][i%4],life:44+Math.random()*26})}
 function floatText(pos,text,color,dy){var c=tileCenter(pos);floaters.push({x:c.x,y:c.y-30+(dy||0),text:text,color:color||"#ffd34d",life:80})}
 
 /* ---------- UI ---------- */
@@ -587,22 +766,29 @@ function rollFor(p){
 var _diceSeq=0;
 function animateDice(d1,cb){
  var seq=++_diceSeq,e1=$("die1");e1.className="die rolling";sfx("dice");
- var n=0,iv=setInterval(function(){if(seq!==_diceSeq){clearInterval(iv);return}drawDice(rnd(1,6),e1);if(++n>8){clearInterval(iv);
-  e1.className="die pop";drawDice(d1,e1);cb()}},delay(70));
+ var n=0;
+ (function tick(){if(seq!==_diceSeq)return;
+  if(n>=13){e1.className="die pop";drawDice(d1,e1);beep(700,.12,"triangle",.07);
+   setTimeout(function(){if(seq===_diceSeq)cb()},delay(380));return}
+  drawDice(rnd(1,6),e1);beep(280+Math.random()*220,.03,"square",.028);
+  setTimeout(tick,delay(55+n*7));n++})();
 }
 function moveSteps(p,steps,cb,back){
  if(NET.mode==="host")broadcast({type:"move",player:G.players.indexOf(p),steps:steps,back:!!back});
- var left=steps;
+ var left=steps;p._moving=true;
  (function step(){
-  if(left<=0){p.disp=tileCenter(p.pos);updateUI();return cb()}
+  if(left<=0){p.disp=tileCenter(p.pos);p._moving=false;updateUI();
+   return setTimeout(cb,delay(200))}
   var from=tileCenter(p.pos);
   p.pos=back?(p.pos+39)%40:(p.pos+1)%40;
   if(!back&&p.pos===0){p.money+=2000;log(p.name+" 路过环球起点，领 ¥2,000","good");floatText(0,"+¥2,000","#8df0b2");sfx("coin")}
-  var to=tileCenter(p.pos),t0=Date.now(),dur=delay(230);
+  var to=tileCenter(p.pos),t0=Date.now(),dur=delay(360);
   beep(460+(steps-left)*45,.06,"sine",.045);
-  (function anim(){var k=Math.min((Date.now()-t0)/dur,1);
-   p.disp={x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k};p.hop=Math.sin(k*Math.PI)*26;
-   if(k<1)requestAnimationFrame(anim);else{p.hop=0;left--;updateUI();step()}})();
+  (function anim(){var k=Math.min((Date.now()-t0)/dur,1),e=k*k*(3-2*k);
+   p.disp={x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e};p.hop=Math.sin(k*Math.PI)*18;
+   if(NET.mode==="host")broadcastState();
+   if(k<1)requestAnimationFrame(anim);
+   else{p.hop=0;left--;updateUI();setTimeout(step,delay(70))}})();
  })();
 }
 function sendJail(p){p.pos=10;p.jail=true;p.jailTurns=0;p.disp=tileCenter(10);G._again=false;
@@ -627,8 +813,10 @@ function land(p,diceSum,rentMult){
  if(t.type==="tax"){log(p.name+" 缴纳"+t.name+" "+fmt(t.amount)+"（进入奖金池）","bad");
   return pay(p,t.amount,null,function(){afterAction(p)},true)}
  if(t.type==="chance"||t.type==="fate"){var deck=t.type==="chance"?CHANCE:FATE,card=deck[rnd(0,deck.length-1)];
-  netToast((t.type==="chance"?"❓ 机会：":"🔮 命运：")+card.t);log((t.type==="chance"?"❓ 机会":"🔮 命运")+"："+card.t);
-  return setTimeout(function(){applyCard(p,card)},delay(900))}
+  log((t.type==="chance"?"❓ 机会":"🔮 命运")+"："+card.t);
+  if(NET.mode==="host")broadcast({type:"card",kind:t.type,text:card.t,who:p.name});
+  showCardDraw(t.type,card.t,p.name);
+  return setTimeout(function(){applyCard(p,card)},delay(2150))}
  if(t.type==="gotojail"){log(p.name+" 被海关拦截！","bad");return sendJail(p)}
  if(t.type==="parking"){if(G.pot>0){log("⚓ "+p.name+" 在免税港拿走奖金池 "+fmt(G.pot),"good");
    netToast("⚓ "+p.name+" 拿走奖金池 "+fmt(G.pot));p.money+=G.pot;floatText(idx,"+"+fmt(G.pot));burst(tileCenter(idx).x,tileCenter(idx).y);sfx("coin");G.pot=0}
@@ -636,6 +824,18 @@ function land(p,diceSum,rentMult){
  if(t.type==="jail")log(p.name+" 到海关探监，平安无事");
  if(t.type==="go")log(p.name+" 停在环球起点");
  afterAction(p);
+}
+var _cdSeq=0;
+function showCardDraw(kind,text,who){
+ var seq=++_cdSeq,el=$("cardDraw"),card=$("cdCard");
+ card.className="cdCard "+kind;
+ $("cdIcon").textContent=kind==="chance"?"❓":"🔮";
+ $("cdTitle").textContent=kind==="chance"?"机 会":"命 运";
+ $("cdText").textContent=text;$("cdWho").textContent=who?who+" 抽到":"";
+ el.className="";void el.offsetWidth;el.className="show";
+ sfx("dice");beep(880,.18,"triangle",.08,.55);beep(1174,.24,"triangle",.08,.72);
+ try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}
+ setTimeout(function(){if(seq===_cdSeq)el.className=""},delay(2050));
 }
 function applyCard(p,card){
  var done=function(){afterAction(p)};
@@ -974,7 +1174,7 @@ function hostCreate(){
   if(msg.type==="hello"){
    if(conn._playerIdx!==undefined){conn.send({type:"welcome",idx:conn._playerIdx,code:NET.code});return}
    if(G&&G.started){conn.send({type:"full"});return}
-   if(NET.guestNames.length>=3){conn.send({type:"full"});return}
+   if(NET.guestNames.length>=4){conn.send({type:"full"});return}
    var idx=NET.guestNames.length+1;
    NET.guestNames.push({name:cleanName(msg.name),token:cleanToken(msg.token),connId:conn.peer,idx:idx});
    if(NET.conns.indexOf(conn)<0)NET.conns.push(conn);conn._playerIdx=idx;
@@ -1033,6 +1233,7 @@ function guestJoin(offerCode){
     if(G){G.history=G.history||[];G.history.push(msg.msg.replace(/<[^>]+>/g,""))}}
    else if(msg.type==="toast")toast(msg.msg);
    else if(msg.type==="dice")animateDice(msg.d[0],function(){});
+   else if(msg.type==="card")showCardDraw(msg.kind,msg.text,msg.who);
   });
   NET.hostConn.on("close",function(){toast("⚠️ 与房主断开连接")});
  };
@@ -1132,7 +1333,7 @@ function showOnline(on){
  if(!on){$("modeSel").value="solo";netStatus("")}
 }
 $("menuSolo").onclick=function(){$("modeSel").value="solo";$("startBtn").click()};
-$("menuOnline").onclick=function(){$("modeSel").value="host";showOnline(true);netStatus("点下方「创建联机房间」拿到房间码，或切换到加入")};
+$("menuOnline").onclick=function(){$("modeSel").value="host";showOnline(true);netStatus("点下方「创建联机房间」拿到邀请码，或切换到加入")};
 $("menuRules").onclick=function(){$("rulesBtn").click()};
 $("menuFs").onclick=function(){$("fsBtn").click()};
 var _backBtn=document.createElement("button");_backBtn.className="ghost menuBtn";_backBtn.textContent="← 返回主界面";
@@ -1179,8 +1380,8 @@ $("rollBtn").onclick=function(){if(!G)return;var p=cur();if(!isMine(p)||G.phase!
  if(p.jail)jailChoiceModal(false);else rollFor(p)};
 $("buildBtn").onclick=function(){window._assetsOpen=true;openAssets(G&&G.phase==="debt")};
 $("tradeBtn").onclick=openTrade;
-$("speedBtn").onclick=function(){SPEED=SPEED<2?2.2:(SPEED<3?3.5:1.35);
- this.textContent="速度："+(SPEED<2?"正常":(SPEED<3?"快速":"极速"))};
+$("speedBtn").onclick=function(){SPEED=SPEED<1.3?1.6:(SPEED<2?2.4:1);
+ this.textContent="速度："+(SPEED<1.3?"正常":(SPEED<2?"快速":"极速"))};
 function setFsSim(on){
  document.body.classList[on?"add":"remove"]("fs-sim");
  $("fsBtn").textContent=on?"⛶ 退出横屏":"⛶ 全屏横屏";
@@ -1226,7 +1427,7 @@ $("rulesBtn").onclick=function(){showModal('<h2>🌍 玩法说明</h2><p style="
  '🛂 只有一个骰子：掷6再掷一次，连掷三次6进海关；海关可用免扣留卡、¥500保释或掷6出狱。<br>'+
  '⚓ 税款进入奖金池，踩免税港全部拿走。资金为负须变卖资产，还不上就破产。<br>'+
  '🏆 最后一个没破产、或总资产先到 ¥90,000 的人称霸全球！<br><br>'+
- '🌐 <b>联机</b>：房主选「创建联机房间」把房间码发给朋友，朋友选「加入联机房间」输入房间码，房主点开始。最多4人真人对战、不补AI，掉线AI接管。</p>'+
+ '🌐 <b>联机</b>：房主选「创建联机房间」把房间码发给朋友，朋友选「加入联机房间」输入房间码，房主点开始。最多5人真人对战、不补AI，掉线AI接管。</p>'+
  '<div class="mbtns"><button class="gold" onclick="hideModal()">知道了</button></div>')};
 cv.onclick=function(e){if(!G)return;var rect=cv.getBoundingClientRect();
  var x=(e.clientX-rect.left)/rect.width*1000,y=(e.clientY-rect.top)/rect.height*1000;
