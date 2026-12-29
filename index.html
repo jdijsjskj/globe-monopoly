@@ -358,7 +358,7 @@ body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height
   <div id="lobbyList" style="text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.9">👑 房主：你<br><span style="color:#8fb8da">等待朋友加入…（最多5人，几位真人就几人开局，不补AI）</span></div>
  </div>
  <div class="setRow" style="display:none"><span>游戏模式</span><select id="modeSel"><option value="solo" selected>单机打 AI</option><option value="host">🌐 创建联机房间（房主）</option><option value="join">🌐 加入联机房间</option></select></div>
- <div class="setRow" id="roomRow" style="display:none"><span>邀请码</span><input id="roomCode" type="text" placeholder="粘贴房主的邀请码" style="text-transform:uppercase;width:170px;padding:8px;border-radius:8px;border:1px solid #5aa7e8;background:#0a2a4a;color:#fff"></div>
+ <div class="setRow" id="roomRow" style="display:none"><span>邀请码</span><input id="roomCode" type="text" placeholder="输入5位数字邀请码" inputmode="numeric" maxlength="5" style="width:170px;font-size:20px;letter-spacing:4px;text-align:center;padding:8px;border-radius:8px;border:1px solid #5aa7e8;background:#0a2a4a;color:#fff"></div>
  <div class="setRow"><span>你的名字</span><input id="myName" type="text" value="Victor" maxlength="8" style="width:170px;padding:8px;border-radius:8px;border:1px solid #5aa7e8;background:#0a2a4a;color:#fff"></div>
  <div id="netStatus" style="font-size:13px;color:#8df0b2;min-height:18px"></div>
  <div class="mbtns">
@@ -367,7 +367,7 @@ body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height
  </div>
  <p style="text-align:left;background:rgba(255,211,77,.1);border:1px solid rgba(255,211,77,.35);border-radius:12px;padding:10px 14px">
  <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 集齐同色国家后点「建设」升级，租金暴涨；总资产先到 ¥90,000 或熬到其他人破产就赢</p>
- <p style="font-size:12px;color:#ffd34d">版本 19:47 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥2,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
+ <p style="font-size:12px;color:#ffd34d">版本 19:49 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥2,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
 </div></div>
 
 <div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
@@ -1161,7 +1161,127 @@ function sigBox(html){var b=$("sigBox");if(!b){b=document.createElement("div");b
 function copyText(t,btn){function ok(){if(btn)btn.textContent="✅ 已复制，发给朋友"}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(function(){});
  else ok()}
+
+/* ===== 5位数字邀请码联机（PeerJS云信令+WebRTC直连） ===== */
+function loadPeer(cb){
+ if(window.Peer)return cb(true);
+ var urls=["https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js","https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"];
+ (function tryLoad(i){if(i>=urls.length)return cb(false);
+  var sc=document.createElement("script");sc.src=urls[i];
+  sc.onload=function(){cb(!!window.Peer)};sc.onerror=function(){tryLoad(i+1)};
+  document.head.appendChild(sc)})(0);
+}
+function attachHostConn(conn){
+ conn._lastPing=Date.now();
+ conn.on("data",function(msg){conn._lastPing=Date.now();if(msg.type==="ping")return;
+  if(msg.type==="hello"){
+   if(conn._playerIdx!==undefined){conn.send({type:"welcome",idx:conn._playerIdx,code:NET.code});return}
+   if(G&&G.started){conn.send({type:"full"});return}
+   if(NET.guestNames.length>=4){conn.send({type:"full"});return}
+   var idx=NET.guestNames.length+1;
+   NET.guestNames.push({name:cleanName(msg.name),token:cleanToken(msg.token),connId:conn.peer,idx:idx});
+   if(NET.conns.indexOf(conn)<0)NET.conns.push(conn);conn._playerIdx=idx;
+   conn.send({type:"welcome",idx:idx,code:NET.code});
+   $("lobbyList").innerHTML="👑 房主：你<br>"+NET.guestNames.map(function(g){return g.token+" "+g.name+" ✅已加入"}).join("<br>")+"<br><span style='color:#8fb8da'>人齐点下方开始，不补AI；再邀请一位点上方按钮</span>";
+   $("startBtn").textContent="开始联机游戏（已加入 "+NET.guestNames.length+" 人）";
+   toast("🌐 "+cleanName(msg.name)+" 加入房间");
+  }else if(msg.type==="action"){handleRemoteAction(conn._playerIdx,msg.action)}
+ });
+ conn.on("close",function(){
+  var idx=conn._playerIdx;
+  NET.conns=NET.conns.filter(function(c){return c!==conn});
+  if(!G||!idx||!G.players[idx]||G.players[idx].bankrupt)return;
+  var p=G.players[idx];p.isAI=true;p.remote=false;
+  log("⚠️ "+p.name+" 掉线，已由 AI 接管","bad");
+  if(G.pending&&G.pending.type==="trade"&&(G.pending.player===idx||G.pending.offer.from===idx)){
+   var wasOfferer=G.pending.offer.from===idx;G.pending=null;hideModal();
+   log("🤝 交易因对方掉线取消");updateUI();
+   if(wasOfferer&&G.turn===idx&&G.phase==="roll")setTimeout(function(){aiTurn(p)},600);
+   return;
+  }
+  if(G.pending&&G.pending.player===idx){
+   var pend=G.pending;G.pending=null;
+   if(pend.type==="buy")auction(p,pend.tile);
+   else if(pend.type==="debt"){aiLiquidate(p,G._creditor);finishDebt(p)}
+   else if(pend.type==="trade"){log("🤝 交易因对方掉线取消");updateUI()}
+   else if(G.turn===idx&&G.phase==="roll")setTimeout(function(){aiTurn(p)},600);
+  }else if(G.turn===idx&&G.phase==="roll")setTimeout(function(){aiTurn(p)},600);
+  updateUI();
+ });
+
+ clearInterval(NET._scan);NET._scan=setInterval(function(){
+  if(!G||!G.started)return;
+  NET.conns.slice().forEach(function(c){if(Date.now()-(c._lastPing||0)>90000){try{c.close()}catch(e){}}});
+ },5000);
+}
+function attachGuestConn(conn){
+ NET.hostConn=conn;
+ conn.on("open",function(){
+  conn.send({type:"hello",name:$("myName").value||"玩家",token:$("myToken").value});
+  clearInterval(NET._ping);NET._ping=setInterval(function(){try{if(NET.hostConn&&NET.hostConn.open)NET.hostConn.send({type:"ping"})}catch(e){}},5000);
+  netStatus("✅ 已连接房主，等待开始…")});
+  NET.hostConn.on("data",function(msg){
+   if(msg.type==="welcome"){NET.myIdx=msg.idx;NET._welcomed=true;
+    netStatus("✅ 你是 "+(msg.idx+1)+" 号玩家，等待房主开始…");
+    $("lobbyList").innerHTML="✅ 已加入房间<br>你是 "+(msg.idx+1)+" 号玩家<br><span style='color:#8fb8da'>等待房主开始游戏…</span>"}
+   else if(msg.type==="full"&&!NET._welcomed&&!NET.started){netStatus("⚠️ 房间已满或已开局");NET.hostConn=null}
+   else if(msg.type==="state")applyState(msg.state);
+   else if(msg.type==="log"){var el=$("log"),d=document.createElement("div");d.className=msg.cls||"";d.innerHTML=msg.msg;
+    d.style.borderLeft="3px solid "+(msg.cls==="bad"?"#e05555":(msg.cls==="good"?"#2ecc71":"#2b5a86"));d.style.paddingLeft="6px";d.style.marginBottom="2px";
+    el.appendChild(d);el.scrollTop=el.scrollHeight;
+    if(G){G.history=G.history||[];G.history.push(msg.msg.replace(/<[^>]+>/g,""))}}
+   else if(msg.type==="toast")toast(msg.msg);
+   else if(msg.type==="dice")animateDice(msg.d[0],function(){});
+   else if(msg.type==="card")showCardDraw(msg.kind,msg.text,msg.who);
+  });
+  NET.hostConn.on("close",function(){toast("⚠️ 与房主断开连接")});
+}
 function hostCreate(){
+ NET.mode="host";NET.myIdx=0;NET.guestNames=NET.guestNames||[];
+ netStatus("正在生成5位邀请码…");
+ loadPeer(function(ok){
+  if(!ok){netStatus("⚠️ 联机组件加载失败，检查网络后重试");return}
+  var tries=0;
+  (function attempt(){
+   var code=String(rnd(10000,99999));NET.code=code;
+   var peer=new Peer("glbdfw-"+code,{debug:0});NET.peer=peer;
+   peer.on("open",function(){
+    NET._roomReady=true;
+    $("startBtn").textContent="开始联机游戏（已加入 "+NET.guestNames.length+" 人）";
+    sigBox('<div style="text-align:center"><div>把邀请码发给朋友（最多4位）</div>'+
+     '<div style="font-size:52px;font-weight:900;letter-spacing:10px;color:#ffd34d;line-height:1.25">'+code+'</div>'+
+     '<button class="small gold" id="copyOffer">📋 复制邀请码</button>'+
+     '<div style="color:#8fb8da;margin-top:6px">朋友打开同一网址 → 联机对战 → 输入这5个数字即可加入</div></div>');
+    $("copyOffer").onclick=function(){copyText(code,this)};
+    netStatus("✅ 房间已创建，邀请码 "+code+"，等朋友加入…");
+   });
+   peer.on("connection",function(conn){attachHostConn(conn)});
+   peer.on("error",function(e){
+    if(e&&e.type==="unavailable-id"&&++tries<6){try{peer.destroy()}catch(_){}attempt()}
+    else netStatus("⚠️ 创建房间失败，点下方按钮重试")});
+  })();
+ });
+}
+function guestJoin(code){
+ NET.mode="join";code=String(code||"").replace(/\D/g,"");
+ if(code.length!==5){netStatus("⚠️ 输入房主的5位数字邀请码");return}
+ netStatus("正在加入房间 "+code+"…");
+ loadPeer(function(ok){
+  if(!ok){netStatus("⚠️ 联机组件加载失败，检查网络后重试");return}
+  var peer=new Peer({debug:0});NET.peer=peer;
+  peer.on("open",function(){
+   var conn=peer.connect("glbdfw-"+code,{reliable:true});
+   attachGuestConn(conn);
+   setTimeout(function(){if(!NET._welcomed)netStatus("⚠️ 没连上：确认邀请码没错、房主房间还开着，再试一次")},12000);
+  });
+  peer.on("error",function(e){
+   if(e&&e.type==="peer-unavailable")netStatus("⚠️ 房间不存在：邀请码输错或房主还没创建");
+   else if(!NET._welcomed)netStatus("⚠️ 加入失败，检查网络后重试")});
+ });
+ document.addEventListener("visibilitychange",function(){if(!document.hidden&&NET.hostConn&&NET.hostConn.open)NET.hostConn.send({type:"ping"})});
+}
+
+function hostCreateOld(){
  NET.mode="host";NET.myIdx=0;NET.guestNames=NET.guestNames||[];NET.code="局域网";
  netStatus("正在生成邀请码…");
  var pc=new RTCPeerConnection({iceServers:[]});
@@ -1224,7 +1344,7 @@ function hostCreate(){
   NET.conns.slice().forEach(function(c){if(Date.now()-(c._lastPing||0)>90000){try{c.close()}catch(e){}}});
  },5000);
 }
-function guestJoin(offerCode){
+function guestJoinOld(offerCode){
  NET.mode="join";
  var offer;try{offer=decSDP(offerCode)}catch(e){netStatus("⚠️ 邀请码格式不对，完整粘贴房主发来的那串");return}
  netStatus("正在生成应答码…");
@@ -1340,7 +1460,7 @@ function loadGame(){try{var s=NET._save;if(!s)return false;
 /* ---------- 初始化 / 事件 ---------- */
 drawStatic();drawDynamic();drawDice(6,$("die1"));
 document.addEventListener("visibilitychange",function(){if(!document.hidden)drawStatic()});
-window.addEventListener("focus",drawStatic);window.addEventListener("resize",drawStatic);
+if(window.addEventListener){window.addEventListener("focus",drawStatic);window.addEventListener("resize",drawStatic)}
 
 function showOnline(on){
  $("mainMenu").style.display=on?"none":"";
@@ -1349,7 +1469,7 @@ function showOnline(on){
  if(!on){$("modeSel").value="solo";netStatus("")}
 }
 $("menuSolo").onclick=function(){$("modeSel").value="solo";$("startBtn").click()};
-$("menuOnline").onclick=function(){$("modeSel").value="host";showOnline(true);netStatus("点下方「创建联机房间」拿到邀请码，或切换到加入")};
+$("menuOnline").onclick=function(){$("modeSel").value="host";showOnline(true);netStatus("点下方「创建联机房间」拿到5位数字邀请码，或切换到加入")};
 $("menuRules").onclick=function(){$("rulesBtn").click()};
 $("menuFs").onclick=function(){$("fsBtn").click()};
 var _backBtn=document.createElement("button");_backBtn.className="ghost menuBtn";_backBtn.textContent="← 返回主界面";
@@ -1357,25 +1477,25 @@ _backBtn.onclick=function(){showOnline(false)};
 $("onlinePanel").appendChild(_backBtn);
 var _joinTab=document.createElement("button");_joinTab.className="ghost menuBtn";_joinTab.textContent="🔑 我有邀请码，加入朋友的房间";
 _joinTab.onclick=function(){$("modeSel").value="join";$("modeSel").onchange();showOnline(true);$("startBtn").textContent="加入房间";
- $("lobbyList").innerHTML="🔑 粘贴房主发来的邀请码，点下方加入，再把应答码发回房主<br><span style='color:#8fb8da'>加入后等待房主开始</span>"};
+ $("lobbyList").innerHTML="🔑 输入房主的5位数字邀请码，点下方加入<br><span style='color:#8fb8da'>加入后等待房主开始</span>"};
 $("onlinePanel").insertBefore(_joinTab,_backBtn);
 $("modeSel").onchange=function(){var m=this.value;
  $("roomRow").style.display=m==="join"?"flex":"none";
  $("startBtn").textContent=m==="host"?"创建联机房间":(m==="join"?"加入房间":"开始环游世界");
- netStatus(m==="host"||m==="join"?"🏠 局域网分屏联机：每人自己手机打开同一网址、连同一WiFi，房主生成邀请码发给朋友，朋友粘贴后把应答码发回，粘贴连接":"")};
+ netStatus(m==="host"||m==="join"?"🌐 分屏联机：每人自己手机打开同一网址，房主创建房间拿到5位数字邀请码，朋友输入数字即可加入（不用同一WiFi）":"")};
 $("startBtn").onclick=function(){
  var mode=$("modeSel").value,myName=cleanName($("myName").value||"Victor"),myToken=$("myToken").value;
  var startMoney=+$("startMoney").value,aiCount=+$("aiCount").value;
  if(mode==="host"&&!NET._roomReady){hostCreate();return}
  if(mode==="join"&&!NET._welcomed){var code=$("roomCode").value.trim();
-  if(code.length<20){netStatus("⚠️ 先粘贴房主发来的邀请码");return}guestJoin(code);return}
+  if(!/^\d{5}$/.test(code)){netStatus("⚠️ 输入房主的5位数字邀请码");return}guestJoin(code);return}
  if(mode==="join")return; // 等房主开始
  if(mode==="host"&&NET.guestNames.length<1){netStatus("⚠️ 还没有朋友加入，联机不补AI，等朋友连上再开始");toast("等朋友加入后再开始");return}
  $("startModal").className="modal";$("log").innerHTML="";
  if(mode==="host"){
   var humans=[{name:myName,token:myToken,remote:false}].concat(NET.guestNames.map(function(g){return{name:g.name,token:g.token,remote:true,connId:g.connId}}));
   newGame(humans.length,startMoney,myToken,myName,humans);
-  log("🌐 局域网联机开局！"+humans.length+" 名真人对战，不补AI","good");
+  log("🌐 联机开局！"+humans.length+" 名真人对战，不补AI","good");
  }else{
   NET.conns=[];NET.hostConn=null;NET.guestNames=[];NET._roomReady=false
   NET.mode="solo";NET.myIdx=0;
@@ -1443,7 +1563,7 @@ $("rulesBtn").onclick=function(){showModal('<h2>🌍 玩法说明</h2><p style="
  '🛂 只有一个骰子：掷6再掷一次，连掷三次6进海关；海关可用免扣留卡、¥500保释或掷6出狱。<br>'+
  '⚓ 税款进入奖金池，踩免税港全部拿走。资金为负须变卖资产，还不上就破产。<br>'+
  '🏆 最后一个没破产、或总资产先到 ¥90,000 的人称霸全球！<br><br>'+
- '🌐 <b>联机</b>：房主选「创建联机房间」把房间码发给朋友，朋友选「加入联机房间」输入房间码，房主点开始。最多5人真人对战、不补AI，掉线AI接管。</p>'+
+ '🌐 <b>联机</b>：房主创建房间拿到5位数字邀请码，朋友输入数字加入，房主点开始。最多5人真人对战、不补AI，掉线AI接管。</p>'+
  '<div class="mbtns"><button class="gold" onclick="hideModal()">知道了</button></div>')};
 cv.onclick=function(e){if(!G)return;var rect=cv.getBoundingClientRect();
  var x=(e.clientX-rect.left)/rect.width*1000,y=(e.clientY-rect.top)/rect.height*1000;
