@@ -367,7 +367,7 @@ body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height
  </div>
  <p style="text-align:left;background:rgba(255,211,77,.1);border:1px solid rgba(255,211,77,.35);border-radius:12px;padding:10px 14px">
  <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 集齐同色国家后点「建设」升级，租金暴涨；把所有对手的钱全部赢光、熬到他们全部破产才算赢</p>
- <p style="font-size:12px;color:#ffd34d">版本 20:48 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥1,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
+ <p style="font-size:12px;color:#ffd34d">版本 20:49 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥1,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
 </div></div>
 
 <div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
@@ -1069,8 +1069,12 @@ function aiLiquidate(p,creditor){
 }
 
 /* ---------- 资产 / 建设 / 抵押（真人） ---------- */
+var HOUSE_SUPPLY=92;
+function housesUsed(){return G.props.reduce(function(sum,pr){return sum+(pr.houses||0)},0)}
+function housesLeft(){return HOUSE_SUPPLY-housesUsed()}
 function canBuild(p,idx){var t=TILES[idx],pr=G.props[idx];
  if(t.type!=="country"||pr.owner!==G.players.indexOf(p)||pr.mortgaged||pr.houses>=5)return false;
+ if(housesLeft()<=0)return false;
  return p.money>=houseCost(t)}
 function showUpgradeModal(idx){var t=TILES[idx],pr=G.props[idx],p=G.players[NET.myIdx];
  showModal('<h2>🏗️ 踩到自己的房子！</h2><p>'+(t.flag||t.icon)+' <b>'+t.name+'</b> 当前【'+LEVEL_NAMES[pr.houses]+'】'+levelIcons(pr.houses)+
@@ -1090,6 +1094,7 @@ function buildReason(p,i){var t=TILES[i],pr=G.props[i];
  if(t.type!=="country")return "枢纽/事业不能建设，集齐同类租金更高";
  if(pr.mortgaged)return "已抵押，先赎回才能建设";
  if(pr.houses>=5)return "已满级【超级地标】";
+ if(housesLeft()<=0)return "全场 92 栋房子已用完，等有人卖建筑或破产返还";
  if(!hasMonopoly(i)){var gt=groupTiles(t.group),own=gt.filter(function(j){return G.props[j].owner===G.players.indexOf(p)}).length;
   if(p.money<houseCost(t))return "钱不够：建设需 "+fmt(houseCost(t))+"，你只有 "+fmt(p.money);
   return ""}
@@ -1100,7 +1105,7 @@ function openAssets(forced){window._assetsOpen=true;
  var mine=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner===idx});
  var html='<h2>🏗️ 我的资产（随时可看可建）</h2><p>资金 <b style="color:#ffd34d">'+fmt(p.money)+'</b>'+
   (forced&&p.money<0?'<br><span style="color:#ff9a9a">⚠️ 欠债 '+fmt(-p.money)+'，必须变卖/抵押到资金≥0，或宣布破产</span>':"")+
-  '<br><span style="font-size:12px">自己的国家随时点金色「升级」建设，集齐同色租金再翻倍；棋盘上你的地是金框+你的座驾徽章</span></p>';
+  '<br><span style="font-size:12px">自己的国家随时点金色「升级」建设，集齐同色租金再翻倍；棋盘上你的地是金框+你的座驾徽章</span><br><span style="color:#ffd34d;font-size:12.5px">🏠 全场房子共 '+HOUSE_SUPPLY+' 栋，剩余 '+housesLeft()+' 栋（用完就不能再升级，卖建筑可返还）</span></p>';
  if(!mine.length)html+='<p>还没有任何国家/枢纽，踩到无主之地时买下它！</p>';
  html+=mine.map(function(i){var t=TILES[i],pr=G.props[i],btns="",reason=buildReason(p,i);
   if(t.type==="country"&&pr.houses<5){
