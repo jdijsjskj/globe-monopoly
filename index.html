@@ -344,7 +344,7 @@ body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height
  <h2>环球大富翁 · 国家收租</h2>
  <p>掷骰环游世界，买下<b style="color:#ffd34d">泰国、法国、日本、中国、美国</b>等国家，<br>建设城市升级地标，别人踩到你的国家就要交<b style="color:#ffd34d">过境租金</b>！<br>集齐同色地区租金翻倍，建满超级地标租金暴涨。</p>
  <div class="setRow"><span>AI 对手数量</span><select id="aiCount"><option value="1">1 个</option><option value="2">2 个</option><option value="3" selected>3 个</option><option value="4">4 个</option></select></div>
- <div class="setRow"><span>初始资金</span><select id="startMoney"><option value="10000">¥10,000（快节奏）</option><option value="15000" selected>¥15,000（经典）</option><option value="25000">¥25,000（富豪局）</option></select></div>
+ <div class="setRow"><span>初始资金</span><select id="startMoney"><option value="10000" selected>¥10,000</option></select></div>
  <div class="setRow"><span>你的座驾</span><select id="myToken"><option value="✈️">✈️ 飞机</option><option value="🚀">🚀 火箭</option><option value="🚢">🚢 游轮</option><option value="🚗">🚗 跑车</option><option value="🚁">🚁 直升机</option></select></div>
  <div id="mainMenu">
   <button class="gold menuBtn" id="menuSolo">🤖 单机打 AI</button>
@@ -366,8 +366,8 @@ body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height
   <button id="continueBtn" style="display:none">继续上局</button>
  </div>
  <p style="text-align:left;background:rgba(255,211,77,.1);border:1px solid rgba(255,211,77,.35);border-radius:12px;padding:10px 14px">
- <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 集齐同色国家后点「建设」升级，租金暴涨；总资产先到 ¥65,000 或熬到其他人破产就赢</p>
- <p style="font-size:12px;color:#ffd34d">版本 20:44 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥3,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
+ <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 集齐同色国家后点「建设」升级，租金暴涨；把所有对手的钱全部赢光、熬到他们全部破产才算赢</p>
+ <p style="font-size:12px;color:#ffd34d">版本 20:46 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥3,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
 </div></div>
 
 <div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
@@ -767,15 +767,7 @@ function startTurn(){
  if(p.isAI)setTimeout(function(){aiTurn(p)},delay(750));
  else if(isRemoteHuman(p)){G.pending={player:G.turn,type:p.jail?"jail":"roll"};updateUI()}
 }
-function checkRichWin(){var rich=G.players.filter(function(p){return!p.bankrupt&&assetsOf(p)>=65000})
-  .sort(function(a,b){return assetsOf(b)-assetsOf(a)})[0];
- if(rich){log("👑 "+rich.name+" 总资产突破 ¥65,000，提前称霸全球！","good");gameOver(rich);return true}return false}
-function nextTurn(){
- if(alive().length<=1)return gameOver();
- if(checkRichWin())return;
- var n=G.turn;do{n=(n+1)%G.players.length;if(n===0)G.round++}while(G.players[n].bankrupt);
- G.turn=n;startTurn();
-}
+function checkRichWin(){return false}
 function afterAction(p){
  if(G.over||checkRichWin())return;
  if(p.bankrupt||alive().length<=1)return nextTurn();
@@ -1660,7 +1652,7 @@ $("rulesBtn").onclick=function(){showModal('<h2>🌍 玩法说明</h2><p style="
  '✈️ 交通枢纽集齐越多租金越高；⚡公共事业按骰子点数收费。<br>'+
  '🛂 只有一个骰子：掷6再掷一次，连掷三次6进海关；海关可用免扣留卡、¥500保释或掷6出狱。<br>'+
  '⚓ 税款进入奖金池，踩免税港全部拿走。资金为负须变卖资产，还不上就破产。<br>'+
- '🏆 最后一个没破产、或总资产先到 ¥65,000 的人称霸全球！<br><br>'+
+ '🏆 把所有对手的钱全部赢光、最后一个没破产的人称霸全球！<br><br>'+
  '🌐 <b>联机</b>：房主创建房间拿到5位数字邀请码，朋友输入数字加入，房主点开始。最多5人真人对战、不补AI，掉线AI接管。</p>'+
  '<div class="mbtns"><button class="gold" onclick="hideModal()">知道了</button></div>')};
 cv.onclick=function(e){if(!G)return;var rect=cv.getBoundingClientRect();
