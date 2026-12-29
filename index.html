@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>环球大富翁 · 国家收租</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#07182e;color:#eef6ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+body{min-height:100dvh;overscroll-behavior:none;background:radial-gradient(1200px 700px at 50% -10%,#17507e 0,#0a2a4a 45%,#051426 100%);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;max-width:1280px;margin:0 auto}
+h1{font-size:20px;margin:0;letter-spacing:1px}
+h1 .gold{color:#ffd34d}
+.sub{font-size:11px;color:#9fc6e8;margin-top:2px}
+.hbtns button{margin-left:6px}
+button{background:linear-gradient(180deg,#2b7cd3,#1a5da8);color:#fff;border:1px solid #5aa7e8;border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #0d3d6e}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #0d3d6e}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.gold{background:linear-gradient(180deg,#ffcf4d,#f39c12);color:#4a2c00;border-color:#ffe08a;box-shadow:0 3px 0 #9a6206;font-weight:700}
+button.ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);box-shadow:none}
+button.danger{background:linear-gradient(180deg,#e05555,#b02a2a);border-color:#ff9a9a;box-shadow:0 3px 0 #6e1414}
+button.small{padding:8px 11px;font-size:12.5px;border-radius:8px;min-height:42px}
+#ctrl button{min-height:48px}#rollBtn{min-height:56px}#diceRow{cursor:pointer}
+.mbtns{position:sticky;bottom:-18px;background:linear-gradient(180deg,transparent,#0a2745 30%);padding:12px 0 4px}
+.menuBtn{display:block;width:100%;margin:9px 0;padding:15px;font-size:17px;border-radius:14px}
+#layout{display:flex;gap:12px;max-width:1280px;margin:0 auto;padding:0 10px 14px;align-items:flex-start}
+#boardWrap{flex:1 1 auto;min-width:0;text-align:center}
+#board{width:min(96vw,calc(100vh - 120px),820px);height:min(96vw,calc(100vh - 120px),820px);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 3px #d9a441,0 0 0 6px #6e4d10;background:#0d3a5f;touch-action:manipulation}
+#side{width:320px;flex:0 0 320px;display:flex;flex-direction:column;gap:10px}
+.card{background:rgba(10,38,66,.88);border:1px solid rgba(120,190,255,.28);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#players{display:flex;flex-direction:column;gap:7px}
+.pcard{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:11px;background:rgba(255,255,255,.06);border:2px solid transparent}
+.pcard.turn{border-color:#ffd34d;background:rgba(255,211,77,.13)}
+.pcard.dead{opacity:.42;filter:grayscale(1)}
+.avatar{width:38px;height:38px;border-radius:50%;flex:0 0 38px;display:flex;align-items:center;justify-content:center;font-size:19px;border:2px solid rgba(255,255,255,.65);box-shadow:inset 0 -6px 10px rgba(0,0,0,.35)}
+.pinfo{flex:1;min-width:0}
+.pname{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmeta{font-size:11px;color:#a9cdea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmoney{font-weight:800;color:#ffd34d;font-size:15px;text-align:right}
+.pmoney small{display:block;color:#8fb8da;font-weight:400;font-size:10px}
+#turnBar{font-size:15px;font-weight:700;text-align:center}
+#coach{background:rgba(255,211,77,.14);border:1px solid rgba(255,211,77,.45);color:#ffe9a8;border-radius:10px;padding:7px 10px;font-size:13px;text-align:center;margin-top:8px;line-height:1.5}
+.pulse{animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 3px 0 #9a6206,0 0 0 0 rgba(255,211,77,.65)}70%{box-shadow:0 3px 0 #9a6206,0 0 0 13px rgba(255,211,77,0)}100%{box-shadow:0 3px 0 #9a6206,0 0 0 0 rgba(255,211,77,0)}}
+.pbar{height:5px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#2ecc71,#ffd34d);border-radius:3px}
+@keyframes mUp{0%{transform:scale(1.35);color:#8df0b2}100%{transform:scale(1)}}
+@keyframes mDown{0%{transform:scale(1.35);color:#ff9a9a}100%{transform:scale(1)}}
+.mUp{animation:mUp .7s}.mDown{animation:mDown .7s}
+.pcard{position:relative}
+.delta{position:absolute;right:8px;top:-9px;font-size:12px;font-weight:800;padding:1px 7px;border-radius:9px;animation:deltaUp 1.4s forwards;pointer-events:none;z-index:3}
+.delta.up{background:#14532d;color:#8df0b2}.delta.down{background:#5b1a1a;color:#ff9a9a}
+@keyframes deltaUp{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.turnFlash{animation:turnFlash .8s}@keyframes turnFlash{0%{transform:scale(1.18);color:#ffd34d}100%{transform:scale(1)}}
+.shake{animation:shakeX .4s}@keyframes shakeX{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.modal.show .mbox{animation:popIn .22s ease-out}@keyframes popIn{from{transform:scale(.88) translateY(14px);opacity:0}}
+.die.pop{animation:diePop .35s}@keyframes diePop{40%{transform:scale(1.22) rotate(4deg)}}
+button{touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .05s}
+button:active:not(:disabled){transform:translateY(2px) scale(.97)}
+#diceRow{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0}
+.die{width:68px;height:68px;background:linear-gradient(145deg,#ffffff,#cfd9e4);border-radius:13px;position:relative;box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 -4px 8px rgba(0,0,0,.18)}
+.die.rolling{animation:shake .12s infinite}
+@keyframes shake{0%{transform:rotate(-7deg) translateY(-2px)}50%{transform:rotate(6deg) translateY(2px)}100%{transform:rotate(-5deg)}}
+.pip{position:absolute;width:11px;height:11px;border-radius:50%;background:#18324d;box-shadow:inset 0 2px 3px rgba(0,0,0,.6);transform:translate(-50%,-50%)}
+#ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#ctrl button{flex:1 1 42%}
+#rollBtn{flex:1 1 100%;font-size:18px;padding:13px}
+#log{height:150px;overflow-y:auto;font-size:12px;line-height:1.65;color:#cfe7fa}
+#log .me{color:#ffd34d}#log .bad{color:#ff9a9a}#log .good{color:#8df0b2}
+.modal{position:fixed;inset:0;background:rgba(2,10,22,.68);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal.show{display:flex}
+.mbox{background:linear-gradient(180deg,#123c63,#0a2745);border:2px solid #d9a441;border-radius:18px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center}
+.mbox h2{margin:2px 0 8px;font-size:21px}
+.mbox p{color:#cfe7fa;line-height:1.6;font-size:14px}
+.mbtns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.propHead{height:16px;border-radius:8px;margin-bottom:10px;border:1px solid rgba(255,255,255,.4)}
+table.rent{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+table.rent td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left}
+table.rent td:last-child{text-align:right;color:#ffd34d;font-weight:700}
+.assetRow{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.12);font-size:13px;text-align:left}
+.assetRow .grow{flex:1;min-width:0}
+select,input[type=number],input[type=text]{font-size:16px;min-height:42px;padding:8px;border-radius:8px;border:1px solid #5aa7e8;background:#0a2a4a;color:#fff;font-size:14px;max-width:100%}
+.setRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:14px;text-align:left}
+#toast{position:fixed;left:50%;bottom:110px;pointer-events:none;transform:translateX(-50%);background:rgba(6,24,44,.94);border:1.5px solid #ffd34d;color:#fff;padding:11px 20px;border-radius:14px;font-size:16px;font-weight:700;z-index:60;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5);text-align:center;max-width:92vw}
+@media(max-width:900px){
+ #layout{flex-direction:column;padding:0 6px 10px}
+ #board{width:98vw;height:98vw}
+ #side{width:100%;flex:none}
+ #players{flex-direction:row;overflow-x:auto;padding-bottom:2px}
+ .pcard{min-width:150px}
+ #log{height:104px}
+ #ctrlCard{position:sticky;bottom:6px;z-index:40;box-shadow:0 -6px 24px rgba(0,0,0,.5)}
+ h1{font-size:17px}.sub{display:none}
+ header{padding:7px 10px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ header{padding:3px 10px}h1{font-size:15px}.sub{display:none}
+ #layout{flex-direction:row;padding:0 6px 6px}
+ #board{width:min(96vh,calc(100vw - 330px));height:min(96vh,calc(100vw - 330px))}
+ #side{width:305px;flex:0 0 305px;max-height:96vh;overflow-y:auto}
+ #log{height:90px}.die{width:42px;height:42px}
+ #ctrlCard{position:static}#players{flex-direction:column;overflow:visible}.pcard{min-width:0}
+ .mbox{max-height:94dvh;padding:12px 16px}.mbox p{margin:6px 0}
+}
+
+body.fs-sim{overflow:hidden}
+body.fs-sim header{display:none}
+body.fs-sim #layout{position:fixed;top:50%;left:50%;width:100dvh;height:100dvw;max-width:none;margin:0;padding:4px;
+ transform:translate(-50%,-50%) rotate(90deg);flex-direction:row;align-items:flex-start;background:#07182e;z-index:30}
+body.fs-sim #board{width:min(94dvw,calc(100dvh - 320px));height:min(94dvw,calc(100dvh - 320px))}
+body.fs-sim #side{width:300px;flex:0 0 300px;max-height:96dvw;overflow-y:auto}
+body.fs-sim #players{flex-direction:column;overflow:visible}
+body.fs-sim .pcard{min-width:0}
+body.fs-sim #ctrlCard{position:static}
+body.fs-sim #log{height:80px}
+body.fs-sim .die{width:44px;height:44px}
+#fsExit{display:none;position:fixed;right:10px;bottom:10px;z-index:80}
+body.fs-sim #fsExit{display:block}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>🌍 环球<span class="gold">大富翁</span> · 国家收租</h1><div class="sub">买下国家 · 建设城市 · 向过境者收租 · 最后一个没破产的人称霸全球</div></div>
+ <div class="hbtns">
+  <button class="gold small" id="fsBtn">⛶ 全屏横屏</button>
+  <button class="ghost small" id="soundBtn">🔊 音效</button>
+  <button class="ghost small" id="rulesBtn">玩法</button>
+  <button class="ghost small" id="restartBtn">重开</button>
+ </div>
+</header>
+<div id="layout">
+ <div id="boardWrap"><canvas id="board" width="1000" height="1000"></canvas>
+  <div style="font-size:11px;color:#8fb8da;margin-top:5px">点棋盘任意国家查看地契 · 建设等级：小镇→城市→摩天楼→地标塔→超级地标</div>
+ </div>
+ <div id="side">
+  <div class="card"><div id="players"></div></div>
+  <div class="card" id="ctrlCard">
+   <div id="turnBar">准备开始</div>
+   <div id="coach">👋 新手提示会出现在这里</div>
+   <div id="diceRow"><div class="die" id="die1"></div></div>
+   <div id="ctrl">
+    <button class="gold" id="rollBtn">🎲 掷骰子</button>
+    <button id="buildBtn">🏗️ 建设 / 资产</button>
+    <button id="tradeBtn">🤝 交易</button>
+    <button class="ghost" id="speedBtn">速度：正常</button>
+    <button class="ghost" id="saveBtn">💾 存档</button>
+   </div>
+  </div>
+  <div class="card"><div style="font-weight:700;margin-bottom:5px">📜 战况记录 <button class="ghost small" id="copyLogBtn" style="float:right">复制战报</button> <span id="potInfo" style="float:right;color:#ffd34d;font-size:12px"></span></div><div id="log"></div></div>
+ </div>
+</div>
+
+<div class="modal show" id="startModal"><div class="mbox">
+ <div style="font-size:44px">🌍</div>
+ <h2>环球大富翁 · 国家收租</h2>
+ <p>掷骰环游世界，买下<b style="color:#ffd34d">泰国、法国、日本、中国、美国</b>等国家，<br>建设城市升级地标，别人踩到你的国家就要交<b style="color:#ffd34d">过境租金</b>！<br>集齐同色地区租金翻倍，建满超级地标租金暴涨。</p>
+ <div class="setRow"><span>AI 对手数量</span><select id="aiCount"><option value="1">1 个</option><option value="2">2 个</option><option value="3" selected>3 个</option></select></div>
+ <div class="setRow"><span>初始资金</span><select id="startMoney"><option value="10000">¥10,000（快节奏）</option><option value="15000" selected>¥15,000（经典）</option><option value="25000">¥25,000（富豪局）</option></select></div>
+ <div class="setRow"><span>你的座驾</span><select id="myToken"><option value="✈️">✈️ 飞机</option><option value="🚀">🚀 火箭</option><option value="🚢">🚢 游轮</option><option value="🚗">🚗 跑车</option><option value="🚁">🚁 直升机</option></select></div>
+ <div id="mainMenu">
+  <button class="gold menuBtn" id="menuSolo">🤖 单机打 AI</button>
+  <button class="menuBtn" id="menuOnline" style="background:linear-gradient(180deg,#27ae60,#1e8449);border-color:#82e0aa;box-shadow:0 3px 0 #145a32">🌐 联机对战（分屏）</button>
+  <button class="ghost menuBtn" id="menuRules">📖 玩法说明</button>
+  <button class="ghost menuBtn" id="menuFs">⛶ 全屏横屏</button>
+ </div>
+ <div id="onlinePanel" style="display:none">
+  <h2 style="margin:4px 0">🌐 联机大厅</h2>
+  <p style="font-size:13px">每人用自己手机打开同一网址。<br>房主创建房间发房间码，朋友输码加入同一局。</p>
+  <div id="lobbyList" style="text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.9">👑 房主：你<br><span style="color:#8fb8da">等待朋友加入…（最多4人，空位AI补）</span></div>
+ </div>
+ <div class="setRow" style="display:none"><span>游戏模式</span><select id="modeSel"><option value="solo" selected>单机打 AI</option><option value="host">🌐 创建联机房间（房主）</option><option value="join">🌐 加入联机房间</option></select></div>
+ <div class="setRow" id="roomRow" style="display:none"><span>邀请码</span><input id="roomCode" type="text" placeholder="粘贴房主的邀请码" style="text-transform:uppercase;width:170px;padding:8px;border-radius:8px;border:1px solid #5aa7e8;background:#0a2a4a;color:#fff"></div>
+ <div class="setRow"><span>你的名字</span><input id="myName" type="text" value="Victor" maxlength="8" style="width:170px;padding:8px;border-radius:8px;border:1px solid #5aa7e8;background:#0a2a4a;color:#fff"></div>
+ <div id="netStatus" style="font-size:13px;color:#8df0b2;min-height:18px"></div>
+ <div class="mbtns">
+  <button class="gold" id="startBtn" style="font-size:17px;padding:12px 30px">开始环游世界</button>
+  <button id="continueBtn" style="display:none">继续上局</button>
+ </div>
+ <p style="text-align:left;background:rgba(255,211,77,.1);border:1px solid rgba(255,211,77,.35);border-radius:12px;padding:10px 14px">
+ <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 集齐同色国家后点「建设」升级，租金暴涨；总资产先到 ¥90,000 或熬到其他人破产就赢</p>
+ <p style="font-size:12px;color:#8fb8da">过起点领 ¥2,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
+</div></div>
+
+<div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
+<div id="toast"></div>
+<button id="fsExit" class="gold small">⛶ 退出横屏</button>
+
+<script>
+"use strict";
+/* ============ 环球大富翁引擎：分层渲染（静态棋盘层/建筑模型层/棋子特效层/UI层） ============ */
+function $(id){return document.getElementById(id)}
+function fmt(n){return "¥"+Math.round(n).toLocaleString("en-US")}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+
+/* ---------- 国家数据：name,flag,price,group,landmark ---------- */
+var GROUPS={sea:{name:"东南亚",color:"#8d5524"},asia:{name:"亚洲走廊",color:"#7ec8e3"},med:{name:"地中海",color:"#e56ba1"},euro:{name:"欧洲核心",color:"#f39c3c"},north:{name:"北欧西欧",color:"#e74c3c"},amer:{name:"美洲",color:"#f1c40f"},pac:{name:"太平洋",color:"#27ae60"},super:{name:"超级大国",color:"#2e5fa3"}};
+function C(name,flag,price,group,mark){return{type:"country",name:name,flag:flag,price:price,group:group,mark:mark}}
+var TILES=[
+ {type:"go",name:"环球起点",icon:"🏁"},
+ C("泰国","🇹🇭",600,"sea","🛕"),{type:"fate",name:"命运",icon:"🔮"},C("越南","🇻🇳",600,"sea","🏮"),{type:"tax",name:"关税",icon:"🧾",amount:2000},
+ {type:"hub",name:"国际机场",icon:"✈️",price:2000},
+ C("印度尼西亚","🇮🇩",1000,"asia","🌋"),{type:"chance",name:"机会",icon:"❓"},C("印度","🇮🇳",1000,"asia","🕌"),C("土耳其","🇹🇷",1200,"asia","🕌"),
+ {type:"jail",name:"海关",icon:"🛂"},
+ C("埃及","🇪🇬",1400,"med","🔺"),{type:"util",name:"全球电网",icon:"⚡",price:1500},C("希腊","🇬🇷",1400,"med","🏛️"),C("西班牙","🇪🇸",1600,"med","🏰"),
+ {type:"hub",name:"高铁枢纽",icon:"🚄",price:2000},
+ C("意大利","🇮🇹",1800,"euro","🏟️"),{type:"fate",name:"命运",icon:"🔮"},C("法国","🇫🇷",1800,"euro","🗼"),C("德国","🇩🇪",2000,"euro","🏰"),
+ {type:"parking",name:"免税港",icon:"⚓"},
+ C("英国","🇬🇧",2200,"north","🕰️"),{type:"chance",name:"机会",icon:"❓"},C("荷兰","🇳🇱",2200,"north","🌷"),C("瑞士","🇨🇭",2400,"north","🏔️"),
+ {type:"hub",name:"远洋港口",icon:"🚢",price:2000},
+ C("加拿大","🇨🇦",2600,"amer","🍁"),C("墨西哥","🇲🇽",2600,"amer","🌵"),{type:"util",name:"海底光缆",icon:"🌐",price:1500},C("巴西","🇧🇷",2800,"amer","⚽"),
+ {type:"gotojail",name:"海关拦截",icon:"🚨"},
+ C("澳大利亚","🇦🇺",3000,"pac","🦘"),C("日本","🇯🇵",3000,"pac","🗻"),{type:"fate",name:"命运",icon:"🔮"},C("韩国","🇰🇷",3200,"pac","🏯"),
+ {type:"hub",name:"太空站",icon:"🛰️",price:2000},
+ {type:"chance",name:"机会",icon:"❓"},C("中国","🇨🇳",3500,"super","🐉"),{type:"tax",name:"奢侈税",icon:"💎",amount:1000},C("美国","🇺🇸",4000,"super","🗽")
+];
+function isProp(t){return t.type==="country"||t.type==="hub"||t.type==="util"}
+function houseCost(t){var side=Math.floor(TILES.indexOf(t)/10);return 500+side*500}
+function baseRent(t){return Math.round(t.price*0.09/10)*10}
+function rentTable(t){var b=baseRent(t);return[b,b*5,b*15,b*45,b*65,b*85]}
+var LEVEL_NAMES=["未建设","小镇","城市","摩天楼","地标塔","超级地标"];
+
+var CHANCE=[
+ {t:"航班延误赔偿，银行赔你 ¥1,500",k:"money",v:1500},{t:"投资科技股大涨，赚 ¥2,000",k:"money",v:2000},
+ {t:"直飞中国，路过起点照领工资",k:"goto",v:37},{t:"直飞环球起点，领 ¥2,000",k:"goto",v:0},
+ {t:"被海关扣留，立刻前往海关",k:"jail"},{t:"获得一张免扣留卡",k:"jailcard"},
+ {t:"全球巡演门票售罄，赚 ¥1,200",k:"money",v:1200},{t:"行李丢失，赔偿 ¥800",k:"money",v:-800},
+ {t:"前进 3 格",k:"steps",v:3},{t:"后退 3 格",k:"steps",v:-3},
+ {t:"前往最近的交通枢纽，租金双倍",k:"hub"},{t:"每位玩家付你 ¥500 专利费",k:"collect",v:500},
+ {t:"城市维护：每级建筑付 ¥250，超级地标付 ¥1,000",k:"repair"},{t:"中了环球彩票，赚 ¥2,500",k:"money",v:2500},
+ {t:"直飞法国巴黎",k:"goto",v:18},{t:"给每位玩家发 ¥300 红包",k:"payeach",v:300}
+];
+var FATE=[
+ {t:"遗产继承，获得 ¥1,000",k:"money",v:1000},{t:"医疗费用，付 ¥600",k:"money",v:-600},
+ {t:"退税到账 ¥800",k:"money",v:800},{t:"学费账单，付 ¥1,000",k:"money",v:-1000},
+ {t:"生日！每位玩家送你 ¥400",k:"collect",v:400},{t:"获得一张免扣留卡",k:"jailcard"},
+ {t:"被海关扣留，立刻前往海关",k:"jail"},{t:"直飞日本东京",k:"goto",v:32},
+ {t:"股票分红 ¥1,500",k:"money",v:1500},{t:"罚款 ¥500",k:"money",v:-500},
+ {t:"前进到免税港，拿奖金池",k:"goto",v:20},{t:"后退 2 格",k:"steps",v:-2},
+ {t:"城市维护：每级建筑付 ¥200，超级地标付 ¥800",k:"repair2"},{t:"卖掉收藏品，赚 ¥900",k:"money",v:900},
+ {t:"慈善捐款 ¥700",k:"money",v:-700},{t:"环球旅行补贴 ¥1,800",k:"money",v:1800}
+];
+
+/* ---------- 国旗资产（flagcdn 现成图，加载失败回退 emoji） ---------- */
+var CODES={"泰国":"th","越南":"vn","印度尼西亚":"id","印度":"in","土耳其":"tr","埃及":"eg","希腊":"gr","西班牙":"es","意大利":"it","法国":"fr","德国":"de","英国":"gb","荷兰":"nl","瑞士":"ch","加拿大":"ca","墨西哥":"mx","巴西":"br","澳大利亚":"au","日本":"jp","韩国":"kr","中国":"cn","美国":"us"};
+TILES.forEach(function(t){if(t.type==="country"&&CODES[t.name]){var im=new Image();im.crossOrigin="anonymous";im.onload=function(){t._img=im;drawStatic()};im.src="https://flagcdn.com/w160/"+CODES[t.name]+".png"}});
+
+/* ---------- 全局状态 ---------- */
+var G=null, SPEED=1.35, SOUND=true, particles=[], floaters=[], planeT=0;
+var NET={mode:"solo",peer:null,conns:[],hostConn:null,myIdx:0,code:"",started:false,guestNames:[]};
+function newGame(aiCount,startMoney,myToken,myName,humanList){
+ var defs=[{name:myName||"Victor",token:myToken||"✈️",color:"#e74c3c",isAI:false},
+  {name:"阿强",token:"🚀",color:"#2980d9",isAI:true,pers:0.6},
+  {name:"小美",token:"🚢",color:"#27ae60",isAI:true,pers:1},
+  {name:"老陈",token:"🚗",color:"#8e44ad",isAI:true,pers:1.6}];
+ var players=[];
+ if(humanList){ // 联机: humanList=[{name,token,remote,connId}], 其余AI补满到 aiCount 总人数目标
+   humanList.forEach(function(h,i){players.push({name:h.name,token:h.token,color:defs[i].color,isAI:false,remote:!!h.remote,connId:h.connId||"",money:startMoney,pos:0,jail:false,jailTurns:0,jailCards:0,bankrupt:false,pers:1,stats:{rentIn:0,rentOut:0,buys:0}})});
+   var aiNames=[["阿强","🚀",0.6],["小美","🚢",1],["老陈","🚗",1.6]];
+   for(var i=players.length;i<aiCount;i++){var a=aiNames[i-1]||aiNames[0];players.push({name:a[0],token:a[1],color:defs[i].color,isAI:true,remote:false,money:startMoney,pos:0,jail:false,jailTurns:0,jailCards:0,bankrupt:false,pers:a[2],stats:{rentIn:0,rentOut:0,buys:0}})}
+ }else{
+   players.push(mkP(defs[0],startMoney));
+   for(var j=0;j<aiCount;j++)players.push(mkP(defs[j+1],startMoney));
+ }
+ G={players:players,props:TILES.map(function(){return{owner:-1,houses:0,mortgaged:false}}),
+    turn:0,pot:0,round:1,doubles:0,phase:"roll",pending:null,dice:[1,1],over:false,started:true};
+ players.forEach(function(p){p.disp=tileCenter(0)});
+}
+function mkP(d,m){return{name:d.name,token:d.token,color:d.color,isAI:d.isAI,remote:false,money:m,pos:0,jail:false,jailTurns:0,jailCards:0,bankrupt:false,pers:d.pers||1,stats:{rentIn:0,rentOut:0,buys:0}}}
+function cur(){return G.players[G.turn]}
+function alive(){return G.players.filter(function(p){return!p.bankrupt})}
+function isMine(p){return G&&G.players.indexOf(p)===NET.myIdx&&!p.isAI}
+function isRemoteHuman(p){return !p.isAI&&G.players.indexOf(p)!==NET.myIdx}
+
+/* ---------- 音效（WebAudio 合成，无资产文件） ---------- */
+var AC=null;
+function beep(f,d,type,vol,delay){if(!SOUND)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.value=vol||0.08;g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+(delay||0)+(d||0.15));o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+(delay||0));o.stop(AC.currentTime+(delay||0)+(d||0.15)+0.02)}catch(e){}}
+function sfx(name){try{if(navigator.vibrate&&(name==="buy"||name==="bad"||name==="win"))navigator.vibrate(name==="win"?[60,40,60,40,120]:35)}catch(e){}if(name==="dice"){beep(300,.07,"square",.05);beep(420,.07,"square",.05,.09);beep(560,.1,"square",.05,.18)}
+ else if(name==="coin"){beep(990,.1,"sine",.09);beep(1320,.16,"sine",.09,.08)}
+ else if(name==="buy"){beep(660,.12,"triangle",.1);beep(880,.12,"triangle",.1,.1);beep(1100,.2,"triangle",.1,.2)}
+ else if(name==="bad"){beep(220,.25,"sawtooth",.06);beep(160,.3,"sawtooth",.06,.15)}
+ else if(name==="step"){beep(520,.05,"sine",.04)}
+ else if(name==="win"){[523,659,784,1046,1318].forEach(function(f,i){beep(f,.28,"triangle",.1,i*.14)})}
+ else if(name==="build"){beep(440,.08,"square",.05);beep(660,.08,"square",.05,.08);beep(880,.14,"square",.05,.16)}}
+
+/* ---------- 棋盘几何 ---------- */
+var B=1000,COR=150,TW=(B-COR*2)/9; // 角150, 边格宽77.7
+function tileRect(i){
+ if(i===0)return{x:B-COR,y:B-COR,w:COR,h:COR,side:0};
+ if(i<10)return{x:B-COR-TW*i,y:B-COR,w:TW,h:COR,side:0};
+ if(i===10)return{x:0,y:B-COR,w:COR,h:COR,side:1};
+ if(i<20)return{x:0,y:B-COR-TW*(i-10),w:COR,h:TW,side:1};
+ if(i===20)return{x:0,y:0,w:COR,h:COR,side:2};
+ if(i<30)return{x:COR+TW*(i-21),y:0,w:TW,h:COR,side:2};
+ if(i===30)return{x:B-COR,y:0,w:COR,h:COR,side:3};
+ return{x:B-COR,y:COR+TW*(i-31),w:COR,h:TW,side:3};
+}
+function tileCenter(i){var r=tileRect(i);return{x:r.x+r.w/2,y:r.y+r.h/2}}
+
+/* ---------- 分层渲染 ---------- */
+var cv=$("board"),ctx=cv.getContext("2d");
+var staticCv=document.createElement("canvas");staticCv.width=staticCv.height=1000;
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function shade(hex,amt){var n=parseInt(hex.slice(1),16),r=clamp((n>>16)+amt,0,255),g=clamp((n>>8&255)+amt,0,255),b=clamp((n&255)+amt,0,255);return"rgb("+r+","+g+","+b+")"}
+/* 伪3D建筑模型：等距盒体+屋顶+窗户，按种子变高矮宽窄 */
+function drawBuilding(c,x,y,w,h,color,seed,hotel){
+ var d=w*0.34;
+ c.fillStyle="rgba(0,0,0,.28)";c.beginPath();c.ellipse(x+w/2,y+3,w*0.72,5,0,0,7);c.fill();
+ c.fillStyle=shade(color,-42);c.beginPath();c.moveTo(x+w,y);c.lineTo(x+w+d,y-d*0.6);c.lineTo(x+w+d,y-h-d*0.6);c.lineTo(x+w,y-h);c.closePath();c.fill(); // 右面
+ c.fillStyle=shade(color,26);c.beginPath();c.moveTo(x,y-h);c.lineTo(x+d,y-h-d*0.6);c.lineTo(x+w+d,y-h-d*0.6);c.lineTo(x+w,y-h);c.closePath();c.fill(); // 顶面
+ var gr=c.createLinearGradient(x,y-h,x,y);gr.addColorStop(0,shade(color,14));gr.addColorStop(1,shade(color,-16));
+ c.fillStyle=gr;c.fillRect(x,y-h,w,h); // 正面
+ c.strokeStyle="rgba(0,0,0,.25)";c.lineWidth=1;c.strokeRect(x,y-h,w,h);
+ c.fillStyle=hotel?"#ffe9a8":"rgba(255,240,180,.92)";
+ var cols=Math.max(1,Math.floor(w/9)),rows=Math.max(1,Math.floor(h/12));
+ for(var i=0;i<cols;i++)for(var j=0;j<rows;j++){if((seed+i*7+j*13)%3!==0)c.fillRect(x+3+i*(w-6)/cols,y-h+4+j*(h-8)/rows,3.4,4.6)}
+ if(hotel){c.fillStyle="#ffd34d";c.beginPath();c.moveTo(x+w/2,y-h-d*0.6-13);c.lineTo(x+w/2+3,y-h-d*0.6);c.lineTo(x+w/2-3,y-h-d*0.6);c.fill();
+  c.fillStyle="#e74c3c";c.fillRect(x+w/2,y-h-d*0.6-13,10,6)}
+}
+function drawStatic(){
+ var c=staticCv.getContext("2d");
+ var sea=c.createLinearGradient(0,0,1000,1000);sea.addColorStop(0,"#14608f");sea.addColorStop(.5,"#0d4a73");sea.addColorStop(1,"#093a5e");
+ c.fillStyle=sea;c.fillRect(0,0,1000,1000);
+ /* 海洋波纹+大陆剪影 */
+ c.strokeStyle="rgba(255,255,255,.10)";c.lineWidth=2;
+ for(var i=0;i<46;i++){var wx=(i*173)%1000,wy=(i*269)%1000;c.beginPath();c.arc(wx,wy,14+(i%4)*7,0.15*Math.PI,0.85*Math.PI);c.stroke()}
+ c.fillStyle="rgba(94,184,120,.20)";
+ [[300,330,150,80],[560,300,190,95],[430,520,120,150],[650,560,150,90],[300,640,110,70]].forEach(function(b){
+  c.beginPath();c.ellipse(b[0],b[1],b[2],b[3],0.4,0,7);c.fill()});
+ /* 中心地球 */
+ var gx=500,gy=470,gr2=185,gg=c.createRadialGradient(gx-60,gy-70,30,gx,gy,gr2);
+ gg.addColorStop(0,"#7fd4ff");gg.addColorStop(.55,"#1f8fd0");gg.addColorStop(1,"#0b4d86");
+ c.fillStyle="rgba(0,0,0,.3)";c.beginPath();c.ellipse(gx,gy+gr2+16,150,20,0,0,7);c.fill();
+ c.fillStyle=gg;c.beginPath();c.arc(gx,gy,gr2,0,7);c.fill();
+ c.save();c.beginPath();c.arc(gx,gy,gr2,0,7);c.clip();
+ c.fillStyle="#3fae5f";
+ [[-95,-70,78,46],[-40,-110,60,36],[45,-80,95,52],[95,-15,58,66],[10,35,52,80],[-105,55,55,62],[120,80,44,30]].forEach(function(b){
+  c.beginPath();c.ellipse(gx+b[0],gy+b[1],b[2],b[3],0.5,0,7);c.fill()});
+ c.fillStyle="rgba(255,255,255,.75)";
+ [[-120,-130],[80,-150],[140,20],[-150,30],[30,150]].forEach(function(b){c.beginPath();c.ellipse(gx+b[0],gy+b[1],42,13,0,0,7);c.fill()});
+ c.strokeStyle="rgba(255,255,255,.25)";c.lineWidth=1.5;
+ for(var la=-2;la<=2;la++){c.beginPath();c.ellipse(gx,gy+la*62,gr2,34,0,0,7);c.stroke()}
+ for(var lo=0;lo<4;lo++){c.beginPath();c.ellipse(gx,gy,gr2*Math.abs(Math.cos(lo*Math.PI/4))+8,gr2,0,0,7);c.stroke()}
+ c.restore();
+ c.strokeStyle="rgba(180,230,255,.8)";c.lineWidth=3;c.beginPath();c.arc(gx,gy,gr2,0,7);c.stroke();
+ /* 标题 */
+ c.textAlign="center";c.fillStyle="#ffd34d";c.font="900 54px 'PingFang SC','Microsoft YaHei',sans-serif";
+ c.shadowColor="rgba(0,0,0,.55)";c.shadowBlur=8;c.shadowOffsetY=4;
+ c.fillText("环球大富翁",500,735);
+ c.font="700 25px 'PingFang SC',sans-serif";c.fillStyle="#eaf6ff";c.fillText("买国家 · 建城市 · 收租金",500,772);
+ c.shadowBlur=0;c.shadowOffsetY=0;
+ /* 格子 */
+ for(var i=0;i<40;i++)drawTileBase(c,i);
+}
+function drawTileBase(c,i){
+ var t=TILES[i],r=tileRect(i);
+ c.fillStyle=(i%2?"#fdf6e3":"#fffaf0");c.fillRect(r.x,r.y,r.w,r.h);
+ c.strokeStyle="#8a6d2f";c.lineWidth=2;c.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);
+ var band=26;
+ if(t.type==="country"){c.fillStyle=GROUPS[t.group].color;
+   if(r.side===0)c.fillRect(r.x,r.y,r.w,band);else if(r.side===2)c.fillRect(r.x,r.y+r.h-band,r.w,band);
+   else if(r.side===1)c.fillRect(r.x+r.w-band,r.y,band,r.h);else c.fillRect(r.x,r.y,band,r.h);}
+ else if(isProp(t)){c.fillStyle=t.type==="hub"?"#34495e":"#6c3483";
+   if(r.side===0)c.fillRect(r.x,r.y,r.w,band);else if(r.side===2)c.fillRect(r.x,r.y+r.h-band,r.w,band);
+   else if(r.side===1)c.fillRect(r.x+r.w-band,r.y,band,r.h);else c.fillRect(r.x,r.y,band,r.h);}
+ c.save();c.translate(r.x+r.w/2,r.y+r.h/2);
+ var rot=r.side===1?Math.PI/2:(r.side===3?-Math.PI/2:0);c.rotate(rot);
+ var w2=(r.side===1||r.side===3)?r.h:r.w,h2=(r.side===1||r.side===3)?r.w:r.h;
+ c.textAlign="center";c.fillStyle="#263238";
+ var corner=(i%10===0);
+ if(t.type==="country"&&t._img){var fw=Math.min(52,w2-14);c.save();rr(c,-fw/2,-h2/2+band+5,fw,fw*0.62,4);c.clip();c.drawImage(t._img,-fw/2,-h2/2+band+5,fw,fw*0.62);c.restore();
+   c.strokeStyle="rgba(0,0,0,.3)";rr(c,-fw/2,-h2/2+band+5,fw,fw*0.62,4);c.stroke();}
+ else{c.font=(corner?"52px":"34px")+" serif";c.fillText(t.flag||t.icon||"",0,-h2/2+band+(corner?58:40))}
+ c.font="900 "+(corner?23:(t.name.length>4?18:20))+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+ c.fillStyle="#1c2b36";c.fillText(t.name,0,corner?38:16);
+ if(isProp(t)){c.font="900 17px sans-serif";c.fillStyle="#9a6206";c.fillText(fmt(t.price),0,38)}
+ else if(t.type==="tax"){c.font="700 15px sans-serif";c.fillStyle="#c0392b";c.fillText("付 "+fmt(t.amount),0,38)}
+ else if(t.type==="go"){c.font="700 16px sans-serif";c.fillStyle="#1e8449";c.fillText("过此领 ¥2,000",0,64)}
+ else if(t.type==="jail"){c.font="13px sans-serif";c.fillStyle="#555";c.fillText("探监 / 被扣留",0,60)}
+ else if(t.type==="parking"){c.font="13px sans-serif";c.fillStyle="#555";c.fillText("拿走奖金池",0,60)}
+ else if(t.type==="gotojail"){c.font="13px sans-serif";c.fillStyle="#c0392b";c.fillText("直接进海关",0,60)}
+ if(t.mark){c.font="19px serif";c.fillText(t.mark,w2/2-14,-h2/2+band+20)}
+ c.restore();
+}
+function drawDynamic(){
+ ctx.clearRect(0,0,1000,1000);ctx.drawImage(staticCv,0,0);
+ planeT+=0.006;
+ /* 绕地球的飞机航线 */
+ ctx.save();ctx.strokeStyle="rgba(255,255,255,.4)";ctx.setLineDash([6,7]);ctx.lineWidth=2;
+ ctx.beginPath();ctx.ellipse(500,470,238,96,-0.32,0,7);ctx.stroke();ctx.setLineDash([]);
+ var px=500+Math.cos(planeT)*238*Math.cos(-0.32)-Math.sin(planeT)*96*Math.sin(-0.32);
+ var py=470+Math.cos(planeT)*238*Math.sin(-0.32)+Math.sin(planeT)*96*Math.cos(-0.32);
+ ctx.font="30px serif";ctx.textAlign="center";ctx.fillText("✈️",px,py);ctx.restore();
+ if(!G){requestAnimationFrame(drawDynamic);return}
+ /* 建筑模型层 + 归属 */
+ for(var i=0;i<40;i++){var t=TILES[i],pr=G.props[i];if(!isProp(t)||pr.owner<0)continue;
+  var r=tileRect(i),owner=G.players[pr.owner];
+  ctx.strokeStyle=owner.color;ctx.lineWidth=6;ctx.strokeRect(r.x+3,r.y+3,r.w-6,r.h-6);
+  if(pr.mortgaged){ctx.fillStyle="rgba(60,60,60,.55)";ctx.fillRect(r.x,r.y,r.w,r.h);
+   ctx.fillStyle="#fff";ctx.font="700 16px sans-serif";ctx.textAlign="center";ctx.fillText("已抵押",r.x+r.w/2,r.y+r.h/2);continue}
+  if(t.type==="country"&&pr.houses>0){
+   var n=pr.houses,hotel=n===5,count=hotel?1:n;
+   for(var k=0;k<count;k++){
+    var bw=hotel?30:17,bh=hotel?58:(20+n*7+((i*13+k*7)%9));
+    var bx,by;
+    if(r.side===0){bx=r.x+6+k*(r.w-12)/Math.max(count,1);by=r.y+24}
+    else if(r.side===2){bx=r.x+6+k*(r.w-12)/Math.max(count,1);by=r.y+r.h-4}
+    else if(r.side===1){bx=r.x+r.w-24;by=r.y+16+k*(r.h-10)/Math.max(count,1)}
+    else{bx=r.x+4;by=r.y+16+k*(r.h-10)/Math.max(count,1)}
+    drawBuilding(ctx,bx,by,bw,bh,hotel?"#c0392b":GROUPS[t.group].color,i*3+k,hotel);
+   }
+  }
+  /* 业主旗 */
+  ctx.fillStyle=owner.color;ctx.beginPath();ctx.arc(r.x+13,r.y+13,9,0,7);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+ }
+ /* 当前格高亮 */
+ if(!G.over){var cr=tileRect(cur().pos);ctx.strokeStyle="rgba(255,211,77,"+(0.55+0.4*Math.sin(Date.now()/220))+")";ctx.lineWidth=5;ctx.strokeRect(cr.x+4,cr.y+4,cr.w-8,cr.h-8)}
+ /* 棋子层 */
+ var offs=[[-22,-20],[22,-20],[-22,22],[22,22]];
+ G.players.forEach(function(p,idx){if(p.bankrupt)return;
+  var d=p.disp||tileCenter(p.pos);if(!p._rd)p._rd={x:d.x,y:d.y};p._rd.x+=(d.x-p._rd.x)*0.4;p._rd.y+=(d.y-p._rd.y)*0.4;var x=p._rd.x+offs[idx][0],y=p._rd.y+offs[idx][1]-(p.hop||0);
+  ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(x,p._rd.y+offs[idx][1]+16,17,6,0,0,7);ctx.fill();
+  var g=ctx.createRadialGradient(x-7,y-9,3,x,y,22);g.addColorStop(0,"#ffffff");g.addColorStop(.35,p.color);g.addColorStop(1,shade(p.color,-55));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,20,0,7);ctx.fill();
+  ctx.strokeStyle=G.turn===idx&&!G.over?"#ffd34d":"#fff";ctx.lineWidth=G.turn===idx?4:2.5;ctx.stroke();
+  ctx.font="21px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(p.token,x,y+1);ctx.textBaseline="alphabetic";
+  if(p.jail){ctx.font="15px serif";ctx.fillText("🔒",x+17,y-15)}
+ });
+ /* 粒子+飘字 */
+ particles=particles.filter(function(pt){pt.x+=pt.vx;pt.y+=pt.vy;pt.vy+=0.14;pt.life--;
+  ctx.globalAlpha=Math.max(pt.life/50,0);ctx.fillStyle=pt.color;ctx.fillRect(pt.x,pt.y,pt.s,pt.s);ctx.globalAlpha=1;return pt.life>0});
+ floaters=floaters.filter(function(f){f.y-=0.9;f.life--;ctx.globalAlpha=Math.max(f.life/70,0);
+  ctx.font="900 27px sans-serif";ctx.textAlign="center";ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=4;
+  ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);ctx.globalAlpha=1;return f.life>0});
+ requestAnimationFrame(drawDynamic);
+}
+function burst(x,y,color){for(var i=0;i<42;i++)particles.push({x:x,y:y,vx:(Math.random()-0.5)*9,vy:-Math.random()*8-2,s:3+Math.random()*5,color:color||["#ffd34d","#e74c3c","#2ecc71","#3498db"][i%4],life:44+Math.random()*26})}
+function floatText(pos,text,color,dy){var c=tileCenter(pos);floaters.push({x:c.x,y:c.y-30+(dy||0),text:text,color:color||"#ffd34d",life:80})}
+
+/* ---------- UI ---------- */
+function log(msg,cls){var el=$("log"),d=document.createElement("div");if(cls)d.className=cls;
+ var prefix=G?'<span style="color:#7fa8c9">[第'+G.round+'轮]</span> ':"";
+ d.innerHTML=prefix+msg;d.style.borderLeft="3px solid "+(cls==="bad"?"#e05555":(cls==="good"?"#2ecc71":(cls==="me"?"#ffd34d":"#2b5a86")));
+ d.style.paddingLeft="6px";d.style.marginBottom="2px";
+ var stick=el.scrollHeight-el.scrollTop-el.clientHeight<40;el.appendChild(d);while(el.children.length>140)el.removeChild(el.firstChild);if(stick)el.scrollTop=el.scrollHeight;
+ if(G){G.history=G.history||[];G.history.push("[第"+G.round+"轮] "+msg.replace(/<[^>]+>/g,""))}
+ if(NET.mode==="host")broadcast({type:"log",msg:prefix+msg,cls:cls||""})}
+function toast(msg,ms){var t=$("toast");t.innerHTML=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},ms||1900)}
+function netToast(msg){toast(msg);if(NET.mode==="host")broadcast({type:"toast",msg:msg})}
+function showModal(html){$("modalBox").innerHTML=html;$("modal").className="modal show"}
+function hideModal(){window._assetsOpen=false;$("modal").className="modal"}
+function assetsOf(p){var s=p.money;G.props.forEach(function(pr,i){if(pr.owner===G.players.indexOf(p)&&isProp(TILES[i])){s+=pr.mortgaged?TILES[i].price/2:TILES[i].price;if(TILES[i].type==="country")s+=pr.houses*houseCost(TILES[i])*0.5}});return Math.round(s)}
+function updateUI(){
+ if(!G)return;
+ if(NET.mode==="pass"&&!cur().isAI)NET.myIdx=G.turn;
+ if(G.pending&&!G.pending.id)G.pending.id=(G._pendSeq=(G._pendSeq||0)+1);
+ $("players").innerHTML=G.players.map(function(p,i){
+  var cnt=G.props.filter(function(pr){return pr.owner===i}).length;
+  var diff=p._pm===undefined?0:p.money-p._pm;var mCls=diff>0?" mUp":(diff<0?" mDown":"");p._pm=p.money;
+  return '<div class="pcard'+(G.turn===i&&!G.over?" turn":"")+(p.bankrupt?" dead":"")+'">'+
+   '<div class="avatar" style="background:'+p.color+'">'+p.token+'</div><div class="pinfo">'+
+   '<div class="pname">'+p.name+(i===NET.myIdx?"（你）":"")+(p.isAI?" · AI":"")+(p.jail?" 🔒海关":"")+(p.bankrupt?" 💀破产":"")+'</div>'+
+   '<div class="pmeta">'+TILES[p.pos].name+' · '+cnt+' 处资产'+(p.stats&&p.stats.rentIn?' · 收租'+fmt(p.stats.rentIn):"")+(p.jailCards?" · 免扣留卡×"+p.jailCards:"")+'</div><div class="pbar"><i style="width:'+clamp(assetsOf(p)/900,0,100)+'%"></i></div></div>'+
+   '<div class="pmoney'+mCls+'"'+(p.money<0?' style="color:#ff9a9a"':"")+'>'+fmt(p.money)+'<small>总资产 '+fmt(assetsOf(p))+'</small></div>'+(diff?'<span class="delta '+(diff>0?"up":"down")+'">'+(diff>0?"+":"")+fmt(diff)+'</span>':"")+'</div>'}).join("");
+ var p=cur();
+ $("turnBar").innerHTML=G.over?"🏆 游戏结束":("第 "+G.round+" 轮 · 轮到 <span style='color:"+p.color+"'>"+p.token+" "+p.name+"</span>"+(p.jail?"（海关扣留中）":""));
+ $("potInfo").textContent="免税港奖金池 "+fmt(G.pot);
+ drawDice(G.dice[0],$("die1"));
+ var pendMine=G.pending&&G.pending.player===NET.myIdx&&(G.pending.type==="roll"||G.pending.type==="jail");
+ var myTurn=isMine(p)&&G.phase==="roll"&&!G.over&&(!G.pending||pendMine);
+ var me=G.players[NET.myIdx],coach="";
+ if(G.over)coach="🏆 游戏结束，点重开再来一局";
+ else if(G.phase==="debt"&&isMine(p))coach="⚠️ 你欠债了！在资产面板变卖建筑或抵押国家，还清才能继续";
+ else if(isMine(p)&&p.jail)coach="🛂 你在海关：点下方按钮选保释、用卡或掷6";
+ else if(isMine(p)&&G.phase==="roll"){
+   var canB=G.props.some(function(pr,i){return canBuild(me,i)});
+   var nearMono=false;G.props.forEach(function(pr,i){if(TILES[i].type==="country"&&pr.owner===NET.myIdx){var gt=groupTiles(TILES[i].group);if(gt.filter(function(j){return G.props[j].owner===NET.myIdx}).length===gt.length-1)nearMono=true}});
+   coach=canB?"🏗️ 你已集齐同色国家！掷骰前先点「建设/资产」升级，租金大涨":(nearMono?"🎯 你只差一个国家就集齐同色地区，留意交易或拍卖机会":"🎲 轮到你了，点「掷骰子」前进，踩到无主国家记得买下");
+   if(me.money<1200)coach="💸 资金紧张：可点「建设/资产」抵押闲置国家换现金";
+ }
+ else if(p.isAI)coach="🤖 "+p.name+" 正在行动，看它踩到谁的国家交租…";
+ else coach="⏳ 等待 "+p.name+" 操作，你可以点棋盘上的国家先研究地契";
+ var ce=$("coach");if(ce.innerHTML!==coach){ce.innerHTML=coach;ce.classList.remove("turnFlash");void ce.offsetWidth;ce.classList.add("turnFlash")}
+ $("rollBtn").className=myTurn?"gold pulse":"gold";
+ $("rollBtn").disabled=!myTurn;
+ $("rollBtn").textContent=G.over?"游戏结束":(myTurn?(p.jail?"🎲 处理海关 / 掷骰":"🎲 掷骰子"):(p.isAI?"🤖 "+p.name+" 行动中…":"⏳ 等待 "+p.name+"…"));
+ $("buildBtn").disabled=!(isMine(p)&&((G.phase==="roll"&&!G.pending)||G.phase==="debt"));
+ $("tradeBtn").disabled=!(isMine(p)&&G.phase==="roll"&&!p.jail&&!G.pending);
+ if(NET.mode==="host")broadcastState();
+}
+function drawDice(n,el){var pos={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,22],[72,22],[28,50],[72,50],[28,78],[72,78]]};
+ el.innerHTML=pos[n].map(function(q){return '<div class="pip" style="left:'+q[0]+'%;top:'+q[1]+'%"></div>'}).join("")}
+
+/* ---------- 规则核心 ---------- */
+function groupTiles(g){var a=[];TILES.forEach(function(t,i){if(t.type==="country"&&t.group===g)a.push(i)});return a}
+function hasMonopoly(idx){var t=TILES[idx];if(t.type!=="country")return false;var o=G.props[idx].owner;if(o<0)return false;
+ return groupTiles(t.group).every(function(i){return G.props[i].owner===o})}
+function calcRent(idx,diceSum,mult){var t=TILES[idx],pr=G.props[idx];if(pr.mortgaged)return 0;
+ var infl=1+Math.floor(Math.max(0,(G?G.round:1)-1)/10)*0.4;
+ if(t.type==="country"){if(pr.houses>0)return Math.round(rentTable(t)[pr.houses]*infl);
+  return Math.round(baseRent(t)*(hasMonopoly(idx)?2:1)*infl)}
+ if(t.type==="hub"){var n=G.props.filter(function(q,i){return q.owner===pr.owner&&TILES[i].type==="hub"}).length;return Math.round(250*Math.pow(2,n-1)*(mult||1)*infl)}
+ if(t.type==="util"){var m=G.props.filter(function(q,i){return q.owner===pr.owner&&TILES[i].type==="util"}).length;return Math.round(diceSum*(m>=2?200:80)*(mult||1)*infl)}
+ return 0}
+function delay(ms){return Math.round(ms/SPEED)}
+function startTurn(){
+ if(G.over)return;
+ var p=cur();
+ if(p.bankrupt)return nextTurn();
+ if(p.money<0){G.phase="roll";pay(p,0,null,function(){afterAction(p)});return}
+ G.phase="roll";G.doubles=0;G.pending=null;updateUI();saveGame();
+ if(isMine(p)&&!p.jail){toast("🎲 轮到你了！");try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  var tb=$("turnBar");tb.classList.remove("turnFlash");void tb.offsetWidth;tb.classList.add("turnFlash")}
+ if(p.isAI)setTimeout(function(){aiTurn(p)},delay(750));
+ else if(isRemoteHuman(p)){G.pending={player:G.turn,type:p.jail?"jail":"roll"};updateUI()}
+}
+function checkRichWin(){var rich=G.players.filter(function(p){return!p.bankrupt&&assetsOf(p)>=90000})
+  .sort(function(a,b){return assetsOf(b)-assetsOf(a)})[0];
+ if(rich){log("👑 "+rich.name+" 总资产突破 ¥90,000，提前称霸全球！","good");gameOver(rich);return true}return false}
+function nextTurn(){
+ if(alive().length<=1)return gameOver();
+ if(checkRichWin())return;
+ var n=G.turn;do{n=(n+1)%G.players.length;if(n===0)G.round++}while(G.players[n].bankrupt);
+ G.turn=n;startTurn();
+}
+function afterAction(p){
+ if(G.over||checkRichWin())return;
+ if(p.bankrupt||alive().length<=1)return nextTurn();
+ if(G._again&&!p.jail){G._again=false;G.phase="roll";updateUI();
+  if(p.isAI)setTimeout(function(){aiTurn(p,true)},delay(650));
+  else if(isRemoteHuman(p)){G.pending={player:G.turn,type:"roll"};updateUI()}
+  else toast("6点！再掷一次 🎲");
+ }else{G._again=false;setTimeout(nextTurn,delay(420))}
+}
+function rollFor(p){
+ if(G.over||G.phase!=="roll"||cur()!==p)return;
+ G.phase="moving";G.pending=null;updateUI();
+ var d=rnd(1,6);
+ if(NET.mode==="host")broadcast({type:"dice",d:[d]});
+ animateDice(d,function(){
+  G.dice=[d];sfx("dice");updateUI();
+  log(p.token+" <b>"+p.name+"</b> 掷出 <b>"+d+"</b>"+(d===6?"（6点！再掷一次）":""),isMine(p)?"me":"");
+  if(p.jail){
+   if(d===6){p.jail=false;p.jailTurns=0;log(p.name+" 掷出6点，离开海关！","good");netToast("🔓 "+p.name+" 6点出海关");
+    G._again=false;moveSteps(p,d,function(){land(p,d)});}
+   else{p.jailTurns++;
+    if(p.jailTurns>=3){log(p.name+" 扣满3轮，交 ¥500 保释金出海关","bad");
+     pay(p,500,null,function(){if(p.bankrupt)return nextTurn();p.jail=false;p.jailTurns=0;G.phase="roll";moveSteps(p,d,function(){land(p,d)})},true);}
+    else{log(p.name+" 没掷出6点，继续扣留（"+p.jailTurns+"/3）","bad");setTimeout(nextTurn,delay(600))}}
+   updateUI();return;
+  }
+  if(d===6){G.doubles++;if(G.doubles>=3){log(p.name+" 连掷三次6点，被海关扣留！","bad");return sendJail(p)}G._again=true;burst(500,470)}
+  else G._again=false;
+  moveSteps(p,d,function(){land(p,d)});
+ });
+}
+var _diceSeq=0;
+function animateDice(d1,cb){
+ var seq=++_diceSeq,e1=$("die1");e1.className="die rolling";sfx("dice");
+ var n=0,iv=setInterval(function(){if(seq!==_diceSeq){clearInterval(iv);return}drawDice(rnd(1,6),e1);if(++n>8){clearInterval(iv);
+  e1.className="die pop";drawDice(d1,e1);cb()}},delay(70));
+}
+function moveSteps(p,steps,cb,back){
+ if(NET.mode==="host")broadcast({type:"move",player:G.players.indexOf(p),steps:steps,back:!!back});
+ var left=steps;
+ (function step(){
+  if(left<=0){p.disp=tileCenter(p.pos);updateUI();return cb()}
+  var from=tileCenter(p.pos);
+  p.pos=back?(p.pos+39)%40:(p.pos+1)%40;
+  if(!back&&p.pos===0){p.money+=2000;log(p.name+" 路过环球起点，领 ¥2,000","good");floatText(0,"+¥2,000","#8df0b2");sfx("coin")}
+  var to=tileCenter(p.pos),t0=Date.now(),dur=delay(230);
+  beep(460+(steps-left)*45,.06,"sine",.045);
+  (function anim(){var k=Math.min((Date.now()-t0)/dur,1);
+   p.disp={x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k};p.hop=Math.sin(k*Math.PI)*26;
+   if(k<1)requestAnimationFrame(anim);else{p.hop=0;left--;updateUI();step()}})();
+ })();
+}
+function sendJail(p){p.pos=10;p.jail=true;p.jailTurns=0;p.disp=tileCenter(10);G._again=false;
+ netToast("🛂 "+p.name+" 被海关扣留");sfx("bad");updateUI();setTimeout(nextTurn,delay(800))}
+function land(p,diceSum,rentMult){
+ var idx=p.pos,t=TILES[idx];updateUI();
+ var _lc=tileCenter(idx);burst(_lc.x,_lc.y,[p.color,"#ffffff"]);beep(180,.12,"triangle",.09);
+ log(p.token+" "+p.name+" 到达 <b>"+(t.flag||t.icon||"")+" "+t.name+"</b>");
+ if(isProp(t)){var pr=G.props[idx];
+  if(pr.owner<0)return offerBuy(p,idx);
+  if(pr.owner===G.players.indexOf(p)){log("这是自己的地盘，免租");return afterAction(p)}
+  var owner=G.players[pr.owner],rent=calcRent(idx,diceSum||7,rentMult);
+  if(rent<=0){log(t.name+" 已抵押，免收租金");return afterAction(p)}
+  log("💸 "+p.name+" 向 "+owner.name+" 交 <b>"+t.name+" 租金 "+fmt(rent)+"</b>","bad");
+  if(p.stats)p.stats.rentOut+=rent;if(owner.stats)owner.stats.rentIn+=rent;
+  netToast("💸 "+p.name+" 交租 "+fmt(rent)+" 给 "+owner.name);floatText(idx,"-"+fmt(rent),"#ff9a9a");
+  floatText(idx,"+"+fmt(rent)+" →"+owner.name,"#8df0b2",36);
+  if(isMine(owner)){sfx("coin");try{navigator.vibrate&&navigator.vibrate([40,30,40])}catch(e){}}
+  if(isMine(p)){var bw=$("boardWrap");bw.classList.remove("shake");void bw.offsetWidth;bw.classList.add("shake")}
+  return pay(p,rent,owner,function(){afterAction(p)});
+ }
+ if(t.type==="tax"){log(p.name+" 缴纳"+t.name+" "+fmt(t.amount)+"（进入奖金池）","bad");
+  return pay(p,t.amount,null,function(){afterAction(p)},true)}
+ if(t.type==="chance"||t.type==="fate"){var deck=t.type==="chance"?CHANCE:FATE,card=deck[rnd(0,deck.length-1)];
+  netToast((t.type==="chance"?"❓ 机会：":"🔮 命运：")+card.t);log((t.type==="chance"?"❓ 机会":"🔮 命运")+"："+card.t);
+  return setTimeout(function(){applyCard(p,card)},delay(900))}
+ if(t.type==="gotojail"){log(p.name+" 被海关拦截！","bad");return sendJail(p)}
+ if(t.type==="parking"){if(G.pot>0){log("⚓ "+p.name+" 在免税港拿走奖金池 "+fmt(G.pot),"good");
+   netToast("⚓ "+p.name+" 拿走奖金池 "+fmt(G.pot));p.money+=G.pot;floatText(idx,"+"+fmt(G.pot));burst(tileCenter(idx).x,tileCenter(idx).y);sfx("coin");G.pot=0}
+  else log(p.name+" 在免税港休息，奖金池是空的");updateUI();return afterAction(p)}
+ if(t.type==="jail")log(p.name+" 到海关探监，平安无事");
+ if(t.type==="go")log(p.name+" 停在环球起点");
+ afterAction(p);
+}
+function applyCard(p,card){
+ var done=function(){afterAction(p)};
+ if(card.k==="money"){if(card.v>0){p.money+=card.v;floatText(p.pos,"+"+fmt(card.v),"#8df0b2");sfx("coin");updateUI();done()}
+  else{pay(p,-card.v,null,done,true)}}
+ else if(card.k==="jailcard"){p.jailCards++;updateUI();done()}
+ else if(card.k==="jail"){sendJail(p)}
+ else if(card.k==="goto"){var dist=(card.v-p.pos+40)%40;if(dist===0){land(p,G.dice[0]);return}moveSteps(p,dist,function(){land(p,G.dice[0])})}
+ else if(card.k==="steps"){if(card.v>0)moveSteps(p,card.v,function(){land(p,G.dice[0])});
+  else moveSteps(p,-card.v,function(){land(p,G.dice[0])},true)}
+ else if(card.k==="hub"){var hubs=[5,15,25,35],target=hubs.filter(function(h){return h>p.pos})[0];if(target===undefined)target=5;
+  var dist2=(target-p.pos+40)%40||40;moveSteps(p,dist2,function(){land(p,rnd(1,6),2)})}
+ else if(card.k==="collect"){var got=0;G.players.forEach(function(q){if(q!==p&&!q.bankrupt){var give=Math.max(0,Math.min(card.v,q.money));q.money-=give;got+=give}});p.money+=got;sfx("coin");updateUI();checkDebts(p,done)}
+ else if(card.k==="payeach"){var others=G.players.filter(function(q){return q!==p&&!q.bankrupt});
+  pay(p,card.v*others.length,null,function(){var paid=p.bankrupt?(G._lastPaid||0):card.v*others.length;
+   others.forEach(function(q){q.money+=Math.floor(paid/Math.max(others.length,1))});updateUI();done()})}
+else if(card.k==="repair"||card.k==="repair2"){var per=card.k==="repair"?250:200,hotelFee=card.k==="repair"?1000:800,total=0;
+  G.props.forEach(function(pr,i){if(pr.owner===G.players.indexOf(p)&&TILES[i].type==="country")total+=pr.houses===5?hotelFee:pr.houses*per});
+  if(total>0){log(p.name+" 付城市维护费 "+fmt(total),"bad");pay(p,total,null,done,true)}else{log("没有建筑，免维护费");done()}}
+}
+function checkDebts(except,cb){ // 卡牌连带欠款简化: 负钱AI自动清算,真人下回合处理提示
+ G.players.forEach(function(q){if(q!==except&&q.money<0&&!q.bankrupt){if(q.isAI)aiLiquidate(q,null);}});
+ updateUI();cb();
+}
+function pay(p,amount,creditor,cb,toPot){
+ p.money-=amount;sfx(amount>0?"coin":"bad");updateUI();
+ if(p.money>=0){if(creditor)creditor.money+=amount;else if(toPot)G.pot+=amount;updateUI();return cb()}
+ G.phase="debt";G._debtCb=cb;G._creditor=creditor;G._debtAmount=amount;G._debtToPot=!!toPot;
+ log("⚠️ "+p.name+" 资金不足（"+fmt(p.money)+"），必须变卖资产！","bad");
+ if(p.isAI){setTimeout(function(){aiLiquidate(p,creditor);finishDebt(p)},delay(700))}
+ else if(isRemoteHuman(p)){G.pending={player:G.players.indexOf(p),type:"debt"};updateUI()}
+ else{updateUI();openAssets(true)}
+}
+function finishDebt(p){
+ var paid=Math.max(0,Math.min(G._debtAmount||0,(G._debtAmount||0)+Math.min(p.money,0)));
+ G._lastPaid=paid;if(G._creditor&&!G._creditor.bankrupt)G._creditor.money+=paid;else if(G._debtToPot)G.pot+=paid;
+ if(p.money<0){bankrupt(p,G._creditor)}
+ G.phase="settling";G.pending=null;updateUI();
+ var cb=G._debtCb;G._debtCb=null;if(cb)cb();
+}
+function bankrupt(p,creditor){
+ p.bankrupt=true;p.jail=false;log("💀 <b>"+p.name+" 破产出局！</b>","bad");netToast("💀 "+p.name+" 破产！");sfx("bad");
+ G.props.forEach(function(pr,i){if(pr.owner===G.players.indexOf(p)){
+  if(creditor&&!creditor.bankrupt){pr.owner=G.players.indexOf(creditor)}
+  else{pr.owner=-1;pr.houses=0;pr.mortgaged=false}}});
+ if(creditor&&!creditor.bankrupt)creditor.jailCards+=p.jailCards;p.jailCards=0;
+ if(creditor&&p.money>0)creditor.money+=p.money;
+ p.money=0;updateUI();
+}
+function gameOver(winner){
+ if(G._overDone)return;G._overDone=true;G.over=true;var w=winner||alive()[0];updateUI();sfx("win");
+ var c=tileCenter(w?w.pos:0);burst(c.x,c.y);burst(500,470);
+ var rank=G.players.slice().sort(function(a,b){return assetsOf(b)-assetsOf(a)});
+ showModal('<div style="font-size:52px">🏆</div><h2>'+(w?w.token+" "+w.name+" 称霸全球！":"游戏结束")+'</h2>'+
+  rank.map(function(p,i){return '<div class="assetRow"><span>'+(i+1)+'. '+p.token+' '+p.name+(p.stats?' <small style="color:#9fc6e8">收租'+fmt(p.stats.rentIn)+'·买地'+p.stats.buys+'</small>':"")+'</span><span class="grow"></span><b style="color:#ffd34d">'+fmt(assetsOf(p))+'</b></div>'}).join("")+
+  '<div class="mbtns"><button class="gold" onclick="location.reload()">再来一局</button></div>');
+ log("🏆 "+(w?w.name:"")+" 获胜！","good");
+}
+
+/* ---------- 购买 / 拍卖 / AI ---------- */
+function propDetailHTML(idx){
+ var t=TILES[idx],pr=G.props[idx],owner=pr.owner>=0?G.players[pr.owner]:null;
+ var head='<div class="propHead" style="background:'+(t.type==="country"?GROUPS[t.group].color:(t.type==="hub"?"#34495e":"#6c3483"))+'"></div>';
+ var rows="";
+ if(t.type==="country"){var rt=rentTable(t);
+  rows='<tr><td>过境租金</td><td>'+fmt(rt[0])+'</td></tr><tr><td>集齐'+GROUPS[t.group].name+'（翻倍）</td><td>'+fmt(rt[0]*2)+'</td></tr>'+
+  [1,2,3,4,5].map(function(l){return '<tr><td>'+LEVEL_NAMES[l]+'</td><td>'+fmt(rt[l])+'</td></tr>'}).join("")+
+  '<tr><td>建设费用 / 级</td><td>'+fmt(houseCost(t))+'</td></tr>'}
+ else if(t.type==="hub")rows='<tr><td>拥有 1/2/3/4 个枢纽租金</td><td>¥250/500/1,000/2,000</td></tr>';
+ else rows='<tr><td>租金 = 骰子点数 × 80（集齐两个 ×200）</td><td>最高 ¥1,200</td></tr>';
+ return head+'<h2>'+(t.flag||t.icon)+" "+t.name+'</h2>'+
+  '<p>'+(t.type==="country"?GROUPS[t.group].name+"地区 · 地标 "+t.mark:(t.type==="hub"?"交通枢纽":"公共事业"))+
+  ' · 售价 <b style="color:#ffd34d">'+fmt(t.price)+'</b>'+(owner?'<br>业主：'+owner.token+" "+owner.name+(pr.houses?" · "+LEVEL_NAMES[pr.houses]:"")+(pr.mortgaged?" · 已抵押":""):"")+'</p>'+
+  '<table class="rent">'+rows+'</table>';
+}
+function buyAdvice(p,idx){var t=TILES[idx],rent=calcRent(idx,7);
+ var extra="";
+ if(t.type==="country"){var gt=groupTiles(t.group),own=gt.filter(function(j){return G.props[j].owner===G.players.indexOf(p)}).length;
+  extra="<br>同色地区进度：已拥有 "+own+"/"+gt.length+(own===gt.length-1?'，<b style="color:#8df0b2">买下即集齐，租金翻倍并可建设！</b>':"")}
+ return '<p>你的资金 '+fmt(p.money)+' → 买后剩 '+fmt(p.money-t.price)+
+  '<br>每次有人过境收租约 <b style="color:#ffd34d">'+fmt(rent)+'</b>，约 '+(rent>0?Math.ceil(t.price/rent):"—")+' 次回本'+extra+'</p>'}
+function offerBuy(p,idx){
+ var t=TILES[idx];
+ if(p.money<t.price){log(p.name+" 买不起 "+t.name+"（"+fmt(t.price)+"）");return auction(p,idx)}
+ if(p.isAI){
+  var reserve=900*p.pers,value=t.price;
+  if(t.type==="country"){var mates=groupTiles(t.group).filter(function(i){return G.props[i].owner===G.players.indexOf(p)}).length;
+   if(mates===groupTiles(t.group).length-1)value*=1.7;else if(mates>0)value*=1.25}
+  if(p.money-t.price>=reserve||p.money>value*1.6)setTimeout(function(){buyProp(p,idx,t.price);afterAction(p)},delay(650));
+  else{log(p.name+" 放弃购买 "+t.name);setTimeout(function(){auction(p,idx)},delay(550))}
+  return;
+ }
+ if(isRemoteHuman(p)){G.pending={player:G.players.indexOf(p),type:"buy",tile:idx};G.phase="decision";updateUI();
+  log("等待 "+p.name+" 决定是否购买 "+t.name);return}
+ G.phase="decision";updateUI();
+ showModal(propDetailHTML(idx)+buyAdvice(p,idx)+
+  '<div class="mbtns"><button class="gold" id="buyYes">💰 买下 '+fmt(t.price)+'</button><button class="ghost" id="buyNo">放弃（进入拍卖）</button></div>');
+ $("buyYes").onclick=function(){hideModal();buyProp(p,idx,t.price);afterAction(p)};
+ $("buyNo").onclick=function(){hideModal();auction(p,idx)};
+}
+function buyProp(p,idx,price){
+ var t=TILES[idx];p.money-=price;if(p.stats)p.stats.buys++;G.props[idx].owner=G.players.indexOf(p);G.props[idx].mortgaged=false;
+ log("🏳️ <b>"+p.name+" 买下 "+(t.flag||t.icon)+" "+t.name+"</b>（"+fmt(price)+"）",isMine(p)?"me":"good");
+ netToast("🏳️ "+p.name+" 买下 "+t.name);var c=tileCenter(idx);burst(c.x,c.y,[p.color,"#ffd34d","#fff"]);sfx("buy");
+ floatText(idx,"-"+fmt(price),"#ffd34d");
+ if(t.type==="country"&&hasMonopoly(idx)){netToast("👑 "+p.name+" 集齐"+GROUPS[t.group].name+"！租金翻倍可建设");
+  groupTiles(t.group).forEach(function(j){var c2=tileCenter(j);burst(c2.x,c2.y)});sfx("win")}
+ updateUI();
+}
+function auction(p,idx){ // 放弃后其他玩家竞拍（简化快速拍卖）
+ var t=TILES[idx],best=null,bestBid=0;
+ G.players.forEach(function(q){if(q===p||q.bankrupt||q.money<200)return;
+  var cap=q.isAI?t.price*(1.15-0.25*q.pers)*(t.type==="country"&&groupTiles(t.group).some(function(i){return G.props[i].owner===G.players.indexOf(q)})?1.35:1):0;
+  if(!q.isAI&&isMine(q))cap=0; // 本人放弃不参加; 联机真人简化不参加拍卖
+  var bid=Math.min(q.money-300,Math.round(cap/50)*50);
+  if(bid>bestBid&&bid>=t.price*0.5){bestBid=bid;best=q}});
+ if(best){log("🔨 拍卖："+best.name+" 以 "+fmt(bestBid)+" 拍下 "+t.name);buyProp(best,idx,bestBid)}
+ else log("🔨 "+t.name+" 无人竞拍，仍归银行");
+ setTimeout(function(){afterAction(p)},delay(500));
+}
+function aiTurn(p,again){
+ if(G.over||p.bankrupt)return;
+ if(!again){aiTrade(p);aiBuild(p)}
+ if(p.jail){
+  if(p.jailCards>0){p.jailCards--;p.jail=false;log(p.name+" 使用免扣留卡离开海关","good")}
+  else if(p.money>=4000||(G.round>14&&p.money>=500)){log(p.name+" 交 ¥500 保释金离开海关");p.money-=500;G.pot+=500;p.jail=false}
+  updateUI();
+ }
+ rollFor(p);
+}
+function aiTrade(p){
+ if(p._tradeRound===G.round||Math.random()<0.45)return;p._tradeRound=G.round;
+ var idx=G.players.indexOf(p),groups={};
+ TILES.forEach(function(t,i){if(t.type==="country"){(groups[t.group]=groups[t.group]||[]).push(i)}});
+ for(var g in groups){var tiles=groups[g];
+  var mine=tiles.filter(function(i){return G.props[i].owner===idx});
+  var missing=tiles.filter(function(i){return G.props[i].owner>=0&&G.props[i].owner!==idx});
+  if(mine.length===tiles.length-1&&missing.length===1){
+   var target=missing[0],owner=G.players[G.props[target].owner];
+   if(!owner.isAI||owner.bankrupt||G.props[target].houses>0)continue;
+   var offers=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner===idx&&TILES[i].type==="country"&&TILES[i].group!==g&&G.props[i].houses===0&&!hasMonopoly(i)})
+    .sort(function(a,b){return Math.abs(TILES[a].price-TILES[target].price)-Math.abs(TILES[b].price-TILES[target].price)});
+   if(!offers.length)continue;
+   var cash=Math.max(0,TILES[target].price-TILES[offers[0]].price+600);
+   if(p.money<cash+800)continue;
+   resolveTrade({from:idx,mine:offers[0],theirs:target,cash:cash});return;
+  }}
+}
+function aiBuild(p){
+ /* 先赎回抵押，否则永远建不了房、收不了租 */
+ G.props.forEach(function(pr,i){if(pr.owner===G.players.indexOf(p)&&pr.mortgaged&&p.money>TILES[i].price*0.55+1500*p.pers){
+  pr.mortgaged=false;p.money-=TILES[i].price*0.55;log(p.name+" 赎回 "+TILES[i].name)}});
+ var changed=true,guard=0;
+ while(changed&&guard++<12){changed=false;
+  for(var i=0;i<40;i++){var t=TILES[i],pr=G.props[i];
+   if(t.type!=="country"||pr.owner!==G.players.indexOf(p)||!canBuild(p,i))continue;
+   var mates=groupTiles(t.group),minH=Math.min.apply(null,mates.map(function(j){return G.props[j].houses}));
+   if(pr.houses>minH)continue;
+   var cost=houseCost(t);
+   if(p.money-cost>1100*p.pers){p.money-=cost;pr.houses++;changed=true;
+    log("🏗️ "+p.name+" 把 "+t.name+" 建设到【"+LEVEL_NAMES[pr.houses]+"】");sfx("build");updateUI();break}
+  }
+ }
+}
+function aiLiquidate(p,creditor){
+ var idx=G.players.indexOf(p);
+ /* 先卖建筑 */
+ var guard=0;
+ while(p.money<0&&guard++<200){var sold=false;
+  for(var i=39;i>=0;i--){var pr=G.props[i];if(pr.owner===idx&&TILES[i].type==="country"&&pr.houses>0&&pr.houses===Math.max.apply(null,groupTiles(TILES[i].group).map(function(j){return G.props[j].houses}))){
+   pr.houses--;p.money+=houseCost(TILES[i])/2;sold=true;log(p.name+" 变卖 "+TILES[i].name+" 一级建筑");break}}
+  if(!sold)break}
+ guard=0;
+ while(p.money<0&&guard++<200){var done=false;
+  var cands=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner===idx&&!G.props[i].mortgaged&&G.props[i].houses===0&&(TILES[i].type!=="country"||groupTiles(TILES[i].group).every(function(j){return G.props[j].houses===0}))})
+   .sort(function(a,b){return TILES[a].price-TILES[b].price});
+  if(cands.length){var j=cands[0];G.props[j].mortgaged=true;p.money+=TILES[j].price/2;done=true;log(p.name+" 抵押 "+TILES[j].name+" 得 "+fmt(TILES[j].price/2))}
+  if(!done)break}
+ updateUI();
+}
+
+/* ---------- 资产 / 建设 / 抵押（真人） ---------- */
+function canBuild(p,idx){var t=TILES[idx],pr=G.props[idx];
+ if(t.type==="country"&&groupTiles(t.group).some(function(j){return G.props[j].mortgaged}))return false;
+ if(t.type!=="country"||pr.owner!==G.players.indexOf(p)||pr.mortgaged||pr.houses>=5||!hasMonopoly(idx))return false;
+ var minH=Math.min.apply(null,groupTiles(t.group).map(function(j){return G.props[j].houses}));
+ return pr.houses<=minH&&p.money>=houseCost(t)}
+function openAssets(forced){window._assetsOpen=true;
+ var p=G.players[NET.myIdx],idx=NET.myIdx;
+ var mine=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner===idx});
+ var html='<h2>🏗️ 我的资产</h2><p>资金 <b style="color:#ffd34d">'+fmt(p.money)+'</b>'+
+  (forced&&p.money<0?'<br><span style="color:#ff9a9a">⚠️ 欠债 '+fmt(-p.money)+'，必须变卖/抵押到资金≥0，或宣布破产</span>':"")+
+  '<br><span style="font-size:12px">集齐同色地区才能建设；建设须均衡升级；有建筑的地区不能抵押</span></p>';
+ if(!mine.length)html+='<p>还没有任何国家/枢纽，踩到无主之地时买下它！</p>';
+ html+=mine.map(function(i){var t=TILES[i],pr=G.props[i];
+  var btns="";
+  if(canBuild(p,i))btns+='<button class="small gold" data-act="build" data-i="'+i+'">建设 '+fmt(houseCost(t))+'</button> ';
+  if(t.type==="country"&&pr.houses>0&&pr.houses===Math.max.apply(null,groupTiles(t.group).map(function(j){return G.props[j].houses})))btns+='<button class="small" data-act="sellhouse" data-i="'+i+'">卖建筑 +'+fmt(houseCost(t)/2)+'</button> ';
+  var groupHouses=t.type==="country"&&groupTiles(t.group).some(function(j){return G.props[j].houses>0});
+  if(!pr.mortgaged&&!groupHouses)btns+='<button class="small" data-act="mortgage" data-i="'+i+'">抵押 +'+fmt(t.price/2)+'</button> ';
+  if(pr.mortgaged&&p.money>=t.price*0.55)btns+='<button class="small" data-act="redeem" data-i="'+i+'">赎回 '+fmt(t.price*0.55)+'</button> ';
+  return '<div class="assetRow"><span style="font-size:19px">'+(t.flag||t.icon)+'</span><span class="grow"><b>'+t.name+'</b> '+
+   (t.type==="country"?"· "+LEVEL_NAMES[pr.houses]:"")+(pr.mortgaged?" · 已抵押":"")+'<br><span style="color:#9fc6e8;font-size:11px">租金约 '+fmt(calcRent(i,4))+' · 价值 '+fmt(t.price)+'</span></span><span>'+btns+'</span></div>'}).join("");
+ html+='<div class="mbtns">';
+ if(forced&&p.money<0)html+='<button class="danger" id="bankruptBtn">💀 宣布破产</button>';
+ html+='<button class="gold" id="assetClose">'+(forced?(p.money>=0?"还清了，继续游戏":"关闭"):"关闭")+'</button></div>';
+ showModal(html);
+ Array.prototype.forEach.call(document.querySelectorAll("[data-act]"),function(b){
+  b.onclick=function(){assetAction(NET.myIdx,+b.getAttribute("data-i"),b.getAttribute("data-act"));openAssets(forced)}});
+ $("assetClose").onclick=function(){hideModal();
+  if(forced&&G.phase==="debt"){if(NET.mode==="join")sendAction({type:"debtDone"});
+   else if(p.money>=0)finishDebt(p);else{toast("资金仍为负，必须变卖或破产");openAssets(true)}}};
+ var bb=$("bankruptBtn");if(bb)bb.onclick=function(){if(!bb._arm){bb._arm=1;bb.textContent="确定破产？再点一次";return}hideModal();
+  if(NET.mode==="join")sendAction({type:"bankrupt"});else finishDebt(p)};
+}
+function assetAction(playerIdx,i,act){
+ if(NET.mode==="join"&&playerIdx===NET.myIdx){sendAction({type:"asset",tile:i,act:act});return}
+ var p=G.players[playerIdx],t=TILES[i],pr=G.props[i];
+ if(pr.owner!==playerIdx)return;
+ if(act==="build"&&canBuild(p,i)){p.money-=houseCost(t);pr.houses++;log("🏗️ "+p.name+" 把 "+t.name+" 建设到【"+LEVEL_NAMES[pr.houses]+"】",isMine(p)?"me":"");sfx("build");var c=tileCenter(i);burst(c.x,c.y)}
+ else if(act==="sellhouse"&&pr.houses>0&&pr.houses===Math.max.apply(null,groupTiles(t.group).map(function(j){return G.props[j].houses}))){pr.houses--;p.money+=houseCost(t)/2;log(p.name+" 变卖 "+t.name+" 一级建筑");sfx("coin")}
+ else if(act==="mortgage"&&!pr.mortgaged&&pr.houses===0&&(t.type!=="country"||groupTiles(t.group).every(function(j){return G.props[j].houses===0}))){pr.mortgaged=true;p.money+=t.price/2;log(p.name+" 抵押 "+t.name+" 得 "+fmt(t.price/2));sfx("coin")}
+ else if(act==="redeem"&&pr.mortgaged&&p.money>=t.price*0.55){pr.mortgaged=false;p.money-=t.price*0.55;log(p.name+" 赎回 "+t.name);sfx("buy")}
+ updateUI();
+}
+/* ---------- 交易 ---------- */
+function openTrade(){
+ var p=G.players[NET.myIdx],idx=NET.myIdx;
+ var mine=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner===idx&&G.props[i].houses===0&&!G.props[i].mortgaged});
+ var theirs=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner>=0&&G.props[i].owner!==idx&&G.props[i].houses===0&&!G.props[i].mortgaged});
+ if(!mine.length||!theirs.length){toast("交易需要双方都有无建筑的资产");return}
+ showModal('<h2>🤝 发起交易</h2><p>用你的资产 + 现金，换对方的资产。<br>AI 会按价值判断，联机真人会收到弹窗决定。</p>'+
+  '<div class="setRow"><span>我出</span><select id="tradeMine">'+mine.map(function(i){return '<option value="'+i+'">'+TILES[i].name+'（'+fmt(TILES[i].price)+'）</option>'}).join("")+'</select></div>'+
+  '<div class="setRow"><span>加现金</span><input type="number" id="tradeCash" value="0" min="0" step="100" style="width:130px"></div>'+
+  '<div class="setRow"><span>换对方</span><select id="tradeTheirs">'+theirs.map(function(i){return '<option value="'+i+'">'+TILES[i].name+'（'+G.players[G.props[i].owner].name+' · '+fmt(TILES[i].price)+'）</option>'}).join("")+'</select></div>'+
+  '<div class="mbtns"><button class="gold" id="tradeGo">发出报价</button><button class="ghost" onclick="hideModal()">取消</button></div>');
+ $("tradeGo").onclick=function(){var offer={from:idx,mine:+$("tradeMine").value,theirs:+$("tradeTheirs").value,cash:Math.max(0,+$("tradeCash").value||0)};
+  hideModal();if(NET.mode==="join")sendAction({type:"trade",offer:offer});else resolveTrade(offer)};
+}
+function resolveTrade(offer){
+ if(!offer||!TILES[offer.mine]||!TILES[offer.theirs]||!isProp(TILES[offer.mine])||!isProp(TILES[offer.theirs]))return;
+ if(!isFinite(offer.cash)||offer.cash<0||offer.mine===offer.theirs)return;
+ if(G.props[offer.mine].houses||G.props[offer.theirs].houses)return;
+ var from=G.players[offer.from],targetIdx=G.props[offer.theirs].owner,to=G.players[targetIdx];
+ if(G.props[offer.mine].mortgaged||G.props[offer.theirs].mortgaged){if(isMine(from))toast("抵押中的资产不能交易");return}
+ if(from.money<offer.cash){if(isMine(from))toast("现金不够，这笔报价发不出去");return}
+ if(!to||from.money<offer.cash||G.props[offer.mine].owner!==offer.from)return;
+ var giveVal=TILES[offer.mine].price+offer.cash,getVal=TILES[offer.theirs].price;
+ if(TILES[offer.theirs].type==="country"&&groupTiles(TILES[offer.theirs].group).some(function(i){return G.props[i].owner===targetIdx}))getVal*=1.35;
+ if(TILES[offer.mine].type==="country"&&groupTiles(TILES[offer.mine].group).every(function(i){return i===offer.mine||G.props[i].owner===targetIdx}))giveVal*=1.3;
+ var accept=to.isAI?giveVal>=getVal*(0.95+0.2*to.pers):null;
+ if(accept===null){ // 联机真人: 挂起等待
+  G.pending={player:targetIdx,type:"trade",offer:offer};updateUI();log("🤝 "+from.name+" 向 "+to.name+" 发出交易报价");
+  if(isMine(to)||NET.mode==="pass"){showModal('<h2>🤝 交易报价</h2><p>'+from.token+' '+from.name+' 想用 <b>'+TILES[offer.mine].name+'</b>'+(offer.cash?" + "+fmt(offer.cash):"")+'<br>换你的 <b>'+TILES[offer.theirs].name+'</b></p><div class="mbtns"><button class="gold" id="hTrYes">接受</button><button class="ghost" id="hTrNo">拒绝</button></div>');
+   $("hTrYes").onclick=function(){hideModal();doTrade(offer)};
+   $("hTrNo").onclick=function(){hideModal();G.pending=null;log("🤝 你拒绝了交易报价");updateUI()}}
+  return}
+ if(accept)doTrade(offer);else{log("🤝 "+to.name+" 拒绝了 "+from.name+" 的交易报价","bad");netToast("🤝 "+to.name+" 拒绝交易")}
+ updateUI();
+}
+function doTrade(offer){
+ var from=G.players[offer.from],to=G.players[G.props[offer.theirs].owner];
+ if(!to||G.props[offer.mine].owner!==offer.from||from.money<offer.cash||G.props[offer.mine].mortgaged||G.props[offer.theirs].mortgaged){
+  log("🤝 交易失效（资产已变动）","bad");G.pending=null;updateUI();return}
+ G.props[offer.mine].owner=G.players.indexOf(to);G.props[offer.theirs].owner=offer.from;
+ from.money-=offer.cash;to.money+=offer.cash;
+ log("🤝 交易成交："+from.name+" 用 "+TILES[offer.mine].name+(offer.cash?" + "+fmt(offer.cash):"")+" 换到 "+TILES[offer.theirs].name,"good");
+ netToast("🤝 交易成交！");sfx("buy");G.pending=null;updateUI();
+}
+
+/* ---------- 联机（PeerJS WebRTC，房主权威同步） ---------- */
+function broadcast(msg){NET.conns.forEach(function(c){try{if(c.open)c.send(msg)}catch(e){}})}
+var _bsT=null;
+function broadcastState(){if(NET.mode!=="host"||!G)return;
+ if(_bsT)return;_bsT=setTimeout(function(){_bsT=null;
+  var st=JSON.parse(JSON.stringify(G));delete st.history;delete st._creditor;
+  st.players.forEach(function(q){delete q._pm;delete q._rd});
+  broadcast({type:"state",state:st})},90)}
+function sendAction(a){if(NET.hostConn&&NET.hostConn.open){NET.hostConn.send({type:"action",action:a});return true}
+ toast("⚠️ 连接中断，操作未发出");return false}
+function roomId(code){return "glbdfw-"+code.toLowerCase()}
+function makeCode(){var s="",ch="ABCDEFGHJKMNPQRSTUVWXYZ23456789";for(var i=0;i<6;i++)s+=ch[rnd(0,ch.length-1)];return s}
+function netStatus(t){$("netStatus").innerHTML=t}
+function cleanName(s){return String(s||"玩家").replace(/[<>&"'`]/g,"").slice(0,8)||"玩家"}
+function cleanToken(s){var t=String(s||"🚀").replace(/[<>&"'`a-zA-Z0-9]/g,"").slice(0,4);return t||"🚀"}
+
+/* 局域网直连：原生 WebRTC 手动交换连接码，无外部服务器 */
+function encSDP(desc){return btoa(unescape(encodeURIComponent(JSON.stringify(desc))))}
+function decSDP(code){return JSON.parse(decodeURIComponent(escape(atob(code.trim()))))}
+function waitIce(pc){return new Promise(function(res){
+ if(pc.iceGatheringState==="complete")return res();
+ var done=false;function fin(){if(!done){done=true;res()}}
+ pc.onicegatheringstatechange=function(){if(pc.iceGatheringState==="complete")fin()};
+ setTimeout(fin,2500)})}
+function wrapConn(pc,dc){
+ var conn={peer:"p"+Math.random().toString(36).slice(2,9),_pc:pc,
+  send:function(o){try{dc.send(JSON.stringify(o))}catch(e){}},
+  close:function(){try{dc.close()}catch(e){}try{pc.close()}catch(e){}},
+  on:function(ev,fn){conn["_on_"+ev]=fn}};
+ Object.defineProperty(conn,"open",{get:function(){return dc.readyState==="open"}});
+ dc.onmessage=function(e){try{var m=JSON.parse(e.data);if(conn._on_data)conn._on_data(m)}catch(_){}};
+ dc.onclose=function(){if(conn._on_close)conn._on_close()};
+ dc.onopen=function(){if(conn._on_open)conn._on_open()};
+ return conn;
+}
+function sigBox(html){var b=$("sigBox");if(!b){b=document.createElement("div");b.id="sigBox";
+ b.style.cssText="text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:13px;line-height:1.7";
+ $("onlinePanel").appendChild(b)}b.innerHTML=html;return b}
+function copyText(t,btn){function ok(){if(btn)btn.textContent="✅ 已复制，发给朋友"}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(function(){});
+ else ok()}
+function hostCreate(){
+ NET.mode="host";NET.myIdx=0;NET.guestNames=NET.guestNames||[];NET.code="局域网";
+ netStatus("正在生成邀请码…");
+ var pc=new RTCPeerConnection({iceServers:[]});
+ var dc=pc.createDataChannel("game",{ordered:true});
+ var conn=wrapConn(pc,dc);NET._pendingConn=conn;NET._pendingPc=pc;
+ pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).then(function(){return waitIce(pc)}).then(function(){
+  var code=encSDP(pc.localDescription);NET._roomReady=true;
+  $("startBtn").textContent="开始联机游戏（已加入 "+NET.guestNames.length+" 人）";
+  sigBox('<b>第1步：把邀请码发给朋友</b>（微信粘贴发送）'+
+   '<textarea id="offerCode" readonly style="width:100%;height:64px;margin:6px 0;background:#07182e;color:#8df0b2;border:1px solid #2b5a86;border-radius:8px;font-size:11px">'+code+'</textarea>'+
+   '<button class="small gold" id="copyOffer">📋 复制邀请码</button>'+
+   '<div style="margin-top:10px"><b>第2步：朋友回你一个应答码，粘贴到这里</b></div>'+
+   '<textarea id="answerCode" placeholder="粘贴朋友的应答码" style="width:100%;height:64px;margin:6px 0;background:#07182e;color:#fff;border:1px solid #2b5a86;border-radius:8px;font-size:11px"></textarea>'+
+   '<button class="small" id="applyAnswer">🔗 连接朋友</button> <button class="small ghost" id="addGuest">➕ 再邀请一位</button>');
+  $("copyOffer").onclick=function(){copyText(code,this)};
+  $("addGuest").onclick=function(){hostCreate()};
+  $("applyAnswer").onclick=function(){
+   try{var ans=decSDP($("answerCode").value);
+    pc.setRemoteDescription(ans).then(function(){netStatus("⏳ 正在连接朋友…")}).catch(function(){netStatus("⚠️ 应答码不对，让朋友重新复制")});
+   }catch(e){netStatus("⚠️ 应答码格式不对，完整粘贴朋友发来的那串")}};
+  netStatus("✅ 邀请码已生成，发给朋友；朋友连同一WiFi效果最好");
+ }).catch(function(){netStatus("⚠️ 生成邀请码失败，换个浏览器试试")});
+ conn.on("data",function(msg){conn._lastPing=Date.now();if(msg.type==="ping")return;
+  if(msg.type==="hello"){
+   if(conn._playerIdx!==undefined){conn.send({type:"welcome",idx:conn._playerIdx,code:NET.code});return}
+   if(G&&G.started){conn.send({type:"full"});return}
+   if(NET.guestNames.length>=3){conn.send({type:"full"});return}
+   var idx=NET.guestNames.length+1;
+   NET.guestNames.push({name:cleanName(msg.name),token:cleanToken(msg.token),connId:conn.peer,idx:idx});
+   if(NET.conns.indexOf(conn)<0)NET.conns.push(conn);conn._playerIdx=idx;
+   conn.send({type:"welcome",idx:idx,code:NET.code});
+   $("lobbyList").innerHTML="👑 房主：你<br>"+NET.guestNames.map(function(g){return g.token+" "+g.name+" ✅已加入"}).join("<br>")+"<br><span style='color:#8fb8da'>人齐点下方开始，不补AI；再邀请一位点上方按钮</span>";
+   $("startBtn").textContent="开始联机游戏（已加入 "+NET.guestNames.length+" 人）";
+   toast("🌐 "+cleanName(msg.name)+" 加入房间");
+  }else if(msg.type==="action"){handleRemoteAction(conn._playerIdx,msg.action)}
+ });
+ conn.on("close",function(){
+  var idx=conn._playerIdx;
+  NET.conns=NET.conns.filter(function(c){return c!==conn});
+  if(!G||!idx||!G.players[idx]||G.players[idx].bankrupt)return;
+  var p=G.players[idx];p.isAI=true;p.remote=false;
+  log("⚠️ "+p.name+" 掉线，已由 AI 接管","bad");
+  if(G.pending&&G.pending.type==="trade"&&(G.pending.player===idx||G.pending.offer.from===idx)){
+   var wasOfferer=G.pending.offer.from===idx;G.pending=null;hideModal();
+   log("🤝 交易因对方掉线取消");updateUI();
+   if(wasOfferer&&G.turn===idx&&G.phase==="roll")setTimeout(function(){aiTurn(p)},600);
+   return;
+  }
+  if(G.pending&&G.pending.player===idx){
+   var pend=G.pending;G.pending=null;
+   if(pend.type==="buy")auction(p,pend.tile);
+   else if(pend.type==="debt"){aiLiquidate(p,G._creditor);finishDebt(p)}
+   else if(pend.type==="trade"){log("🤝 交易因对方掉线取消");updateUI()}
+   else if(G.turn===idx&&G.phase==="roll")setTimeout(function(){aiTurn(p)},600);
+  }else if(G.turn===idx&&G.phase==="roll")setTimeout(function(){aiTurn(p)},600);
+  updateUI();
+ });
+ clearInterval(NET._scan);NET._scan=setInterval(function(){
+  if(!G||!G.started)return;
+  NET.conns.slice().forEach(function(c){if(Date.now()-(c._lastPing||0)>90000){try{c.close()}catch(e){}}});
+ },5000);
+}
+function guestJoin(offerCode){
+ NET.mode="join";
+ var offer;try{offer=decSDP(offerCode)}catch(e){netStatus("⚠️ 邀请码格式不对，完整粘贴房主发来的那串");return}
+ netStatus("正在生成应答码…");
+ var pc=new RTCPeerConnection({iceServers:[]});
+ pc.ondatachannel=function(ev){
+  NET.hostConn=wrapConn(pc,ev.channel);
+  NET.hostConn.on("open",function(){
+   NET.hostConn.send({type:"hello",name:$("myName").value||"玩家",token:$("myToken").value});
+   clearInterval(NET._ping);NET._ping=setInterval(function(){try{if(NET.hostConn&&NET.hostConn.open)NET.hostConn.send({type:"ping"})}catch(e){}},5000);
+   netStatus("✅ 已连接房主，等待开始…")});
+  NET.hostConn.on("data",function(msg){
+   if(msg.type==="welcome"){NET.myIdx=msg.idx;NET._welcomed=true;
+    netStatus("✅ 你是 "+(msg.idx+1)+" 号玩家，等待房主开始…");
+    $("lobbyList").innerHTML="✅ 已加入房间<br>你是 "+(msg.idx+1)+" 号玩家<br><span style='color:#8fb8da'>等待房主开始游戏…</span>"}
+   else if(msg.type==="full"&&!NET._welcomed&&!NET.started){netStatus("⚠️ 房间已满或已开局");NET.hostConn=null}
+   else if(msg.type==="state")applyState(msg.state);
+   else if(msg.type==="log"){var el=$("log"),d=document.createElement("div");d.className=msg.cls||"";d.innerHTML=msg.msg;
+    d.style.borderLeft="3px solid "+(msg.cls==="bad"?"#e05555":(msg.cls==="good"?"#2ecc71":"#2b5a86"));d.style.paddingLeft="6px";d.style.marginBottom="2px";
+    el.appendChild(d);el.scrollTop=el.scrollHeight;
+    if(G){G.history=G.history||[];G.history.push(msg.msg.replace(/<[^>]+>/g,""))}}
+   else if(msg.type==="toast")toast(msg.msg);
+   else if(msg.type==="dice")animateDice(msg.d[0],function(){});
+  });
+  NET.hostConn.on("close",function(){toast("⚠️ 与房主断开连接")});
+ };
+ pc.setRemoteDescription(offer).then(function(){return pc.createAnswer()})
+  .then(function(a){return pc.setLocalDescription(a)}).then(function(){return waitIce(pc)}).then(function(){
+   var code=encSDP(pc.localDescription);
+   sigBox('<b>把应答码发回给房主</b>（微信粘贴发送），房主粘贴后就连上了'+
+    '<textarea id="myAnswer" readonly style="width:100%;height:64px;margin:6px 0;background:#07182e;color:#8df0b2;border:1px solid #2b5a86;border-radius:8px;font-size:11px">'+code+'</textarea>'+
+    '<button class="small gold" id="copyAnswer">📋 复制应答码</button>');
+   $("copyAnswer").onclick=function(){copyText(code,this)};
+   netStatus("✅ 应答码已生成，发回给房主");
+  }).catch(function(){netStatus("⚠️ 邀请码无效，让房主重新生成")});
+ document.addEventListener("visibilitychange",function(){if(!document.hidden&&NET.hostConn&&NET.hostConn.open)NET.hostConn.send({type:"ping"})});
+}
+var _lastPending="";
+function applyState(state){
+ if(NET._modalPend&&(!state.pending||state.pending.id!==NET._modalPend)){NET._modalPend=null;hideModal()}
+ var _hist=(G&&G.history)||[];G=state;if(!G.history||!G.history.length)G.history=_hist;NET.started=true;$("startModal").className="modal";
+ G.players.forEach(function(p){if(!p.disp)p.disp=tileCenter(p.pos)});
+ updateUI();
+ if(window._assetsOpen&&$("modal").className.indexOf("show")>=0){
+   var sig=G.phase+"|"+G.players[NET.myIdx].money+"|"+G.props.map(function(pr){return pr.owner+","+pr.houses+","+(pr.mortgaged?1:0)}).join(";");
+   if(sig!==window._assetSig){var sc=$("modalBox").scrollTop;openAssets(G.phase==="debt");$("modalBox").scrollTop=sc;window._assetSig=sig}}
+ var key=G.pending?String(G.pending.id||JSON.stringify(G.pending)):"";
+ if(key&&key!==_lastPending&&G.pending.player===NET.myIdx){
+  var pend=G.pending,p=G.players[NET.myIdx];NET._modalPend=pend.id;
+  if(pend.type==="buy"){var t=TILES[pend.tile];
+   showModal(propDetailHTML(pend.tile)+buyAdvice(p,pend.tile)+'<div class="mbtns"><button class="gold" id="gBuyYes">💰 买下 '+fmt(t.price)+'</button><button class="ghost" id="gBuyNo">放弃（拍卖）</button></div>');
+   $("gBuyYes").onclick=function(){hideModal();sendAction({type:"buy",yes:true,pendId:pend.id})};
+   $("gBuyNo").onclick=function(){hideModal();sendAction({type:"buy",yes:false,pendId:pend.id})};}
+  else if(pend.type==="jail")jailChoiceModal(true);
+  else if(pend.type==="debt")openAssets(true);
+  else if(pend.type==="trade"){var o=pend.offer,from=G.players[o.from];
+   showModal('<h2>🤝 交易报价</h2><p>'+from.token+' '+from.name+' 想用 <b>'+TILES[o.mine].name+'</b>'+(o.cash?" + "+fmt(o.cash):"")+'<br>换你的 <b>'+TILES[o.theirs].name+'</b></p>'+
+    '<div class="mbtns"><button class="gold" id="trYes">接受</button><button class="ghost" id="trNo">拒绝</button></div>');
+   $("trYes").onclick=function(){hideModal();sendAction({type:"tradeAnswer",yes:true,pendId:pend.id})};
+   $("trNo").onclick=function(){hideModal();sendAction({type:"tradeAnswer",yes:false,pendId:pend.id})};}
+ }
+ _lastPending=key;
+ if(G.over&&!NET._overShown){NET._overShown=true;gameOver(G.players.slice().sort(function(a,b){return assetsOf(b)-assetsOf(a)})[0])}
+}
+function handleRemoteAction(playerIdx,a){
+ if(NET.mode!=="host"||!G||playerIdx===undefined||!a)return;
+ var p=G.players[playerIdx];if(!p||p.bankrupt||p.isAI||!p.remote)return;
+ if(a.pendId!==undefined&&(!G.pending||G.pending.id!==a.pendId))return;
+ if(a.type==="roll"&&G.turn===playerIdx&&G.phase==="roll"&&!p.jail)rollFor(p);
+ else if(a.type==="jailChoice"&&G.turn===playerIdx&&p.jail&&G.pending&&G.pending.type==="jail"&&G.pending.player===playerIdx)jailChoice(p,a.choice);
+ else if(a.type==="buy"&&G.pending&&G.pending.type==="buy"&&G.pending.player===playerIdx){
+  var idx=G.pending.tile;G.pending=null;
+  if(a.yes&&p.money>=TILES[idx].price){buyProp(p,idx,TILES[idx].price);afterAction(p)}else auction(p,idx)}
+ else if(a.type==="asset"&&G.turn===playerIdx&&(G.phase==="debt"||(G.phase==="roll"&&!G.pending))&&TILES[a.tile]&&isProp(TILES[a.tile])){assetAction(playerIdx,a.tile,a.act);updateUI()}
+ else if(a.type==="trade"&&G.turn===playerIdx&&G.phase==="roll"&&!G.pending&&a.offer){a.offer.from=playerIdx;resolveTrade(a.offer)}
+ else if(a.type==="tradeAnswer"&&G.pending&&G.pending.type==="trade"&&G.pending.player===playerIdx){
+  var offer=G.pending.offer;G.pending=null;
+  if(a.yes)doTrade(offer);else{log("🤝 "+p.name+" 拒绝了交易报价","bad");updateUI()}}
+ else if(a.type==="debtDone"&&G.phase==="debt"&&G.turn===playerIdx&&p.money>=0)finishDebt(p);
+ else if(a.type==="bankrupt"&&G.phase==="debt"&&G.turn===playerIdx)finishDebt(p);
+}
+function jailChoiceModal(remote){
+ var p=G.players[NET.myIdx];
+ showModal('<h2>🛂 海关扣留</h2><p>你被扣留在海关（已扣 '+p.jailTurns+' 轮，满3轮强制保释）。<br>资金 '+fmt(p.money)+(p.jailCards?" · 免扣留卡 ×"+p.jailCards:"")+'</p>'+
+  '<div class="mbtns">'+
+  (p.jailCards?'<button class="gold" id="jCard">用免扣留卡</button>':"")+
+  '<button class="gold" id="jPay">交 ¥500 保释</button>'+
+  '<button id="jRoll">🎲 掷6碰运气</button></div>');
+ function choose(c){hideModal();if(remote)sendAction({type:"jailChoice",choice:c});else jailChoice(p,c)}
+ if($("jCard"))$("jCard").onclick=function(){choose("card")};
+ $("jPay").onclick=function(){choose("pay")};
+ $("jRoll").onclick=function(){choose("roll")};
+}
+function jailChoice(p,choice){
+ G.pending=null;
+ if(choice==="card"&&p.jailCards>0){p.jailCards--;p.jail=false;p.jailTurns=0;log(p.name+" 使用免扣留卡离开海关","good");updateUI();rollFor(p)}
+ else if(choice==="pay"){log(p.name+" 交 ¥500 保释金离开海关");
+  pay(p,500,null,function(){if(p.bankrupt)return nextTurn();p.jail=false;p.jailTurns=0;G.phase="roll";updateUI();rollFor(p)},true)}
+ else rollFor(p);
+}
+
+/* ---------- 存档 ---------- */
+function saveGame(){if(NET.mode!=="solo"||!G||G.over||G.phase!=="roll"||cur().money<0)return;
+ NET._save=JSON.stringify(G)}
+function loadGame(){try{var s=NET._save;if(!s)return false;
+  G=JSON.parse(s);NET.mode="solo";NET.myIdx=0;
+  G.players.forEach(function(p){p.disp=tileCenter(p.pos)});
+  $("startModal").className="modal";$("log").innerHTML="";
+ try{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){})}catch(e){}log("💾 已读取存档，继续环游世界","good");
+  G.phase="roll";G.pending=null;G.doubles=0;G._again=false;updateUI();startTurn();
+  return true}catch(e){return false}}
+
+/* ---------- 初始化 / 事件 ---------- */
+drawStatic();drawDynamic();drawDice(6,$("die1"));
+
+function showOnline(on){
+ $("mainMenu").style.display=on?"none":"";
+ $("onlinePanel").style.display=on?"":"none";
+ $("startBtn").textContent=on?($("modeSel").value==="join"?"加入房间":"创建联机房间"):"开始环游世界";
+ if(!on){$("modeSel").value="solo";netStatus("")}
+}
+$("menuSolo").onclick=function(){$("modeSel").value="solo";$("startBtn").click()};
+$("menuOnline").onclick=function(){$("modeSel").value="host";showOnline(true);netStatus("点下方「创建联机房间」拿到房间码，或切换到加入")};
+$("menuRules").onclick=function(){$("rulesBtn").click()};
+$("menuFs").onclick=function(){$("fsBtn").click()};
+var _backBtn=document.createElement("button");_backBtn.className="ghost menuBtn";_backBtn.textContent="← 返回主界面";
+_backBtn.onclick=function(){showOnline(false)};
+$("onlinePanel").appendChild(_backBtn);
+var _joinTab=document.createElement("button");_joinTab.className="ghost menuBtn";_joinTab.textContent="🔑 我有邀请码，加入朋友的房间";
+_joinTab.onclick=function(){$("modeSel").value="join";$("modeSel").onchange();showOnline(true);$("startBtn").textContent="加入房间";
+ $("lobbyList").innerHTML="🔑 粘贴房主发来的邀请码，点下方加入，再把应答码发回房主<br><span style='color:#8fb8da'>加入后等待房主开始</span>"};
+$("onlinePanel").insertBefore(_joinTab,_backBtn);
+$("modeSel").onchange=function(){var m=this.value;
+ $("roomRow").style.display=m==="join"?"flex":"none";
+ $("startBtn").textContent=m==="host"?"创建联机房间":(m==="join"?"加入房间":"开始环游世界");
+ netStatus(m==="host"||m==="join"?"🏠 局域网分屏联机：每人自己手机打开同一网址、连同一WiFi，房主生成邀请码发给朋友，朋友粘贴后把应答码发回，粘贴连接":"")};
+$("startBtn").onclick=function(){
+ var mode=$("modeSel").value,myName=cleanName($("myName").value||"Victor"),myToken=$("myToken").value;
+ var startMoney=+$("startMoney").value,aiCount=+$("aiCount").value;
+ if(mode==="host"&&!NET._roomReady){hostCreate();return}
+ if(mode==="join"&&!NET._welcomed){var code=$("roomCode").value.trim();
+  if(code.length<20){netStatus("⚠️ 先粘贴房主发来的邀请码");return}guestJoin(code);return}
+ if(mode==="join")return; // 等房主开始
+ if(mode==="host"&&NET.guestNames.length<1){netStatus("⚠️ 还没有朋友加入，联机不补AI，等朋友连上再开始");toast("等朋友加入后再开始");return}
+ $("startModal").className="modal";$("log").innerHTML="";
+ if(mode==="host"){
+  var humans=[{name:myName,token:myToken,remote:false}].concat(NET.guestNames.map(function(g){return{name:g.name,token:g.token,remote:true,connId:g.connId}}));
+  newGame(humans.length,startMoney,myToken,myName,humans);
+  log("🌐 局域网联机开局！"+humans.length+" 名真人对战，不补AI","good");
+ }else{
+  NET.conns=[];NET.hostConn=null;NET.guestNames=[];NET._roomReady=false
+  NET.mode="solo";NET.myIdx=0;
+  newGame(aiCount,startMoney,myToken,myName);
+  log("🌍 环球大富翁开局！买下国家，向过境者收租！","good");
+ }
+ log("过起点领 ¥2,000 · 集齐同色地区租金翻倍 · 点国家看地契");
+ updateUI();burst(500,470);sfx("win");
+};
+$("continueBtn").onclick=function(){if(!loadGame())toast("存档读取失败")};
+$("diceRow").onclick=function(){if(!$("rollBtn").disabled)$("rollBtn").click()};
+document.addEventListener("pointerdown",function once(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}document.removeEventListener("pointerdown",once)});
+document.addEventListener("fullscreenchange",function(){var on=!!document.fullscreenElement;
+ $("fsBtn").textContent=on?"⛶ 退出全屏":"⛶ 全屏横屏";
+ if(!on){try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}}});
+$("rollBtn").onclick=function(){if(!G)return;var p=cur();if(!isMine(p)||G.phase!=="roll")return;this.disabled=true;this.textContent="🎲 掷骰中…";
+ if(NET.mode==="join"){if(p.jail)jailChoiceModal(true);else if(!sendAction({type:"roll"}))updateUI();return}
+ if(p.jail)jailChoiceModal(false);else rollFor(p)};
+$("buildBtn").onclick=function(){window._assetsOpen=true;openAssets(G&&G.phase==="debt")};
+$("tradeBtn").onclick=openTrade;
+$("speedBtn").onclick=function(){SPEED=SPEED<2?2.2:(SPEED<3?3.5:1.35);
+ this.textContent="速度："+(SPEED<2?"正常":(SPEED<3?"快速":"极速"))};
+function setFsSim(on){
+ document.body.classList[on?"add":"remove"]("fs-sim");
+ $("fsBtn").textContent=on?"⛶ 退出横屏":"⛶ 全屏横屏";
+ if(on)toast("已进入横屏模式，手机横过来玩；点右下角退出");
+}
+$("fsExit").onclick=function(){setFsSim(false);
+ if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()};
+$("fsBtn").onclick=function(){
+ if(document.body.classList.contains("fs-sim")||document.fullscreenElement){
+  setFsSim(false);
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();
+  try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
+  return;
+ }
+ var el=document.documentElement;
+ var req=el.requestFullscreen||el.webkitRequestFullscreen||document.body.requestFullscreen||document.body.webkitRequestFullscreen;
+ if(!el.requestFullscreen&&!el.webkitRequestFullscreen)el=document.body;
+ function lock(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(function(){setFsSim(true)})}catch(e){setFsSim(true)}}
+ if(req){
+  try{var pr;try{pr=req.call(el,{navigationUI:"hide"})}catch(_){pr=req.call(el)}if(pr&&pr.then)pr.then(lock).catch(function(){setFsSim(true)});else setTimeout(lock,350)}
+  catch(e){setFsSim(true)}
+  setTimeout(function(){if(!document.fullscreenElement&&!document.body.classList.contains("fs-sim"))setFsSim(true)},900);
+ }else setFsSim(true);
+};
+$("soundBtn").onclick=function(){SOUND=!SOUND;this.textContent=SOUND?"🔊 音效":"🔇 静音"};
+$("saveBtn").onclick=function(){if(NET.mode!=="solo"){toast("联机局不能本地存档");return}
+ saveGame();toast("💾 已存档，下次可继续上局")};
+$("restartBtn").onclick=function(){if(confirm("确定重开一局？当前进度将丢失。")){location.reload()}};
+$("copyLogBtn").onclick=function(){
+ if(!G){toast("还没开局");return}
+ var lines=["🌍 环球大富翁战报（第"+G.round+"轮）"];
+ G.players.forEach(function(p){lines.push(p.token+" "+p.name+" 资金"+fmt(p.money)+" 总资产"+fmt(assetsOf(p))+(p.stats?" 收租"+fmt(p.stats.rentIn)+" 交租"+fmt(p.stats.rentOut)+" 买地"+p.stats.buys+"处":""))});
+ lines.push("---- 记录 ----");lines=lines.concat((G.history||[]).slice(-80));
+ var text=lines.join("\n");
+ function done(){toast("📋 战报已复制，发给朋友炫耀吧")}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){showModal("<h2>📋 战报</h2><p style='text-align:left;white-space:pre-wrap;font-size:12px'>"+text.replace(/</g,"&lt;")+"</p><div class='mbtns'><button class='gold' onclick='hideModal()'>关闭</button></div>")});
+ else showModal("<h2>📋 战报</h2><p style='text-align:left;white-space:pre-wrap;font-size:12px'>"+text.replace(/</g,"&lt;")+"</p><div class='mbtns'><button class='gold' onclick='hideModal()'>关闭</button></div>")};
+$("rulesBtn").onclick=function(){showModal('<h2>🌍 玩法说明</h2><p style="text-align:left">'+
+ '🎲 轮到你时掷骰前进，踩到无主国家/枢纽可买下，放弃则拍卖。<br>'+
+ '💸 别人踩到你的国家要交过境租金；集齐同色地区租金翻倍，建设升级（小镇→城市→摩天楼→地标塔→超级地标）租金暴涨。<br>'+
+ '🏗️ 轮到你掷骰前可点「建设/资产」建房、抵押、赎回；🤝 可向其他玩家报价交易。<br>'+
+ '✈️ 交通枢纽集齐越多租金越高；⚡公共事业按骰子点数收费。<br>'+
+ '🛂 只有一个骰子：掷6再掷一次，连掷三次6进海关；海关可用免扣留卡、¥500保释或掷6出狱。<br>'+
+ '⚓ 税款进入奖金池，踩免税港全部拿走。资金为负须变卖资产，还不上就破产。<br>'+
+ '🏆 最后一个没破产、或总资产先到 ¥90,000 的人称霸全球！<br><br>'+
+ '🌐 <b>联机</b>：房主选「创建联机房间」把房间码发给朋友，朋友选「加入联机房间」输入房间码，房主点开始。最多4人真人对战、不补AI，掉线AI接管。</p>'+
+ '<div class="mbtns"><button class="gold" onclick="hideModal()">知道了</button></div>')};
+cv.onclick=function(e){if(!G)return;var rect=cv.getBoundingClientRect();
+ var x=(e.clientX-rect.left)/rect.width*1000,y=(e.clientY-rect.top)/rect.height*1000;
+ for(var i=0;i<40;i++){var r=tileRect(i);
+  if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h){var t=TILES[i];burst(x,y,["#ffd34d","#ffffff"]);sfx("step");
+   if(isProp(t))showModal(propDetailHTML(i)+'<div class="mbtns"><button class="gold" onclick="hideModal()">关闭</button></div>');
+   else toast((t.icon||"")+" "+t.name);return}}};
+</script>
+</body>
+</html>
