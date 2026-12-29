@@ -331,7 +331,7 @@ body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height
     <button class="gold" id="rollBtn">🎲 掷骰子</button>
     <button id="buildBtn">🏗️ 建设 / 资产</button>
     <button id="tradeBtn">🤝 交易</button>
-    <button class="ghost" id="speedBtn">速度：正常</button>
+    <button class="ghost" id="speedBtn">速度：快节奏</button>
     <button class="ghost" id="saveBtn">💾 存档</button>
    </div>
   </div>
@@ -366,8 +366,8 @@ body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height
   <button id="continueBtn" style="display:none">继续上局</button>
  </div>
  <p style="text-align:left;background:rgba(255,211,77,.1);border:1px solid rgba(255,211,77,.35);border-radius:12px;padding:10px 14px">
- <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 集齐同色国家后点「建设」升级，租金暴涨；总资产先到 ¥90,000 或熬到其他人破产就赢</p>
- <p style="font-size:12px;color:#ffd34d">版本 20:18 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥2,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
+ <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 集齐同色国家后点「建设」升级，租金暴涨；总资产先到 ¥65,000 或熬到其他人破产就赢</p>
+ <p style="font-size:12px;color:#ffd34d">版本 20:44 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥3,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
 </div></div>
 
 <div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
@@ -412,7 +412,7 @@ var LEVEL_NAMES=["未建设","小镇","城市","摩天楼","地标塔","超级�
 
 var CHANCE=[
  {t:"航班延误赔偿，银行赔你 ¥1,500",k:"money",v:1500},{t:"投资科技股大涨，赚 ¥2,000",k:"money",v:2000},
- {t:"直飞中国，路过起点照领工资",k:"goto",v:37},{t:"直飞环球起点，领 ¥2,000",k:"goto",v:0},
+ {t:"直飞中国，路过起点照领工资",k:"goto",v:37},{t:"直飞环球起点，领 ¥3,000",k:"goto",v:0},
  {t:"被海关扣留，立刻前往海关",k:"jail"},{t:"获得一张免扣留卡",k:"jailcard"},
  {t:"全球巡演门票售罄，赚 ¥1,200",k:"money",v:1200},{t:"行李丢失，赔偿 ¥800",k:"money",v:-800},
  {t:"前进 3 格",k:"steps",v:3},{t:"后退 3 格",k:"steps",v:-3},
@@ -436,7 +436,7 @@ var CODES={"泰国":"th","越南":"vn","印度尼西亚":"id","印度":"in","土
 TILES.forEach(function(t){if(t.type==="country"&&CODES[t.name]){var im=new Image();im.crossOrigin="anonymous";im.onload=function(){t._img=im;clearTimeout(window._flagT);window._flagT=setTimeout(drawStatic,350)};im.src="https://flagcdn.com/w160/"+CODES[t.name]+".png"}});
 
 /* ---------- 全局状态 ---------- */
-var G=null, SPEED=1, SOUND=true, particles=[], floaters=[], planeT=0;
+var G=null, SPEED=2.4, SOUND=true, particles=[], floaters=[], planeT=0;
 var NET={mode:"solo",peer:null,conns:[],hostConn:null,myIdx:0,code:"",started:false,guestNames:[]};
 function newGame(aiCount,startMoney,myToken,myName,humanList){
  var defs=[{name:myName||"Victor",token:myToken||"✈️",color:"#e74c3c",isAI:false},
@@ -566,7 +566,7 @@ function drawTileBase(c,i){
  c.fillStyle="#1c2b36";c.fillText(t.name,0,corner?64:58);
  if(isProp(t)){c.font="900 16px sans-serif";c.fillStyle="#ffffff";c.fillText(fmt(t.price),0,-57)}
  else if(t.type==="tax"){c.font="700 15px sans-serif";c.fillStyle="#c0392b";c.fillText("付 "+fmt(t.amount),0,34)}
- else if(t.type==="go"){c.font="700 16px sans-serif";c.fillStyle="#1e8449";c.fillText("过此领 ¥2,000",0,-58)}
+ else if(t.type==="go"){c.font="700 16px sans-serif";c.fillStyle="#1e8449";c.fillText("过此领 ¥3,000",0,-58)}
  else if(t.type==="jail"){c.font="13px sans-serif";c.fillStyle="#555";c.fillText("探监 / 被扣留",0,-58)}
  else if(t.type==="parking"){c.font="13px sans-serif";c.fillStyle="#555";c.fillText("拿走奖金池",0,-58)}
  else if(t.type==="gotojail"){c.font="13px sans-serif";c.fillStyle="#c0392b";c.fillText("直接进海关",0,-58)}
@@ -728,7 +728,7 @@ function updateUI(){
  else if(isMine(p)&&G.phase==="roll"){
    var canB=G.props.some(function(pr,i){return canBuild(me,i)});
    var nearMono=false;G.props.forEach(function(pr,i){if(TILES[i].type==="country"&&pr.owner===NET.myIdx){var gt=groupTiles(TILES[i].group);if(gt.filter(function(j){return G.props[j].owner===NET.myIdx}).length===gt.length-1)nearMono=true}});
-   coach=canB?"🏗️ 你已集齐同色国家！掷骰前先点「建设/资产」升级，租金大涨":(nearMono?"🎯 你只差一个国家就集齐同色地区，留意交易或拍卖机会":"🎲 轮到你了，点「掷骰子」前进，踩到无主国家记得买下");
+   coach=canB?"🏗️ 你已有国家可升级！点「建设/资产」升级，租金大涨":(nearMono?"🎯 你只差一个国家就集齐同色地区，留意交易或拍卖机会":"🎲 轮到你了，点「掷骰子」前进，踩到无主国家记得买下");
    if(me.money<1200)coach="💸 资金紧张：可点「建设/资产」抵押闲置国家换现金";
  }
  else if(p.isAI)coach="🤖 "+p.name+" 正在行动，看它踩到谁的国家交租…";
@@ -749,7 +749,7 @@ function groupTiles(g){var a=[];TILES.forEach(function(t,i){if(t.type==="country
 function hasMonopoly(idx){var t=TILES[idx];if(t.type!=="country")return false;var o=G.props[idx].owner;if(o<0)return false;
  return groupTiles(t.group).every(function(i){return G.props[i].owner===o})}
 function calcRent(idx,diceSum,mult){var t=TILES[idx],pr=G.props[idx];if(pr.mortgaged)return 0;
- var infl=1+Math.floor(Math.max(0,(G?G.round:1)-1)/10)*0.4;
+ var infl=1+Math.floor(Math.max(0,(G?G.round:1)-1)/6)*0.4;
  if(t.type==="country"){if(pr.houses>0)return Math.round(rentTable(t)[pr.houses]*infl);
   return Math.round(baseRent(t)*(hasMonopoly(idx)?2:1)*infl)}
  if(t.type==="hub"){var n=G.props.filter(function(q,i){return q.owner===pr.owner&&TILES[i].type==="hub"}).length;return Math.round(250*Math.pow(2,n-1)*(mult||1)*infl)}
@@ -767,9 +767,9 @@ function startTurn(){
  if(p.isAI)setTimeout(function(){aiTurn(p)},delay(750));
  else if(isRemoteHuman(p)){G.pending={player:G.turn,type:p.jail?"jail":"roll"};updateUI()}
 }
-function checkRichWin(){var rich=G.players.filter(function(p){return!p.bankrupt&&assetsOf(p)>=90000})
+function checkRichWin(){var rich=G.players.filter(function(p){return!p.bankrupt&&assetsOf(p)>=65000})
   .sort(function(a,b){return assetsOf(b)-assetsOf(a)})[0];
- if(rich){log("👑 "+rich.name+" 总资产突破 ¥90,000，提前称霸全球！","good");gameOver(rich);return true}return false}
+ if(rich){log("👑 "+rich.name+" 总资产突破 ¥65,000，提前称霸全球！","good");gameOver(rich);return true}return false}
 function nextTurn(){
  if(alive().length<=1)return gameOver();
  if(checkRichWin())return;
@@ -825,7 +825,7 @@ function moveSteps(p,steps,cb,back){
    return setTimeout(cb,delay(200))}
   var from=tileCenter(p.pos);
   p.pos=back?(p.pos+39)%40:(p.pos+1)%40;
-  if(!back&&p.pos===0){p.money+=2000;log(p.name+" 路过环球起点，领 ¥2,000","good");floatText(0,"+¥2,000","#8df0b2");sfx("coin")}
+  if(!back&&p.pos===0){p.money+=3000;log(p.name+" 路过环球起点，领 ¥3,000","good");floatText(0,"+¥3,000","#8df0b2");sfx("coin")}
   var to=tileCenter(p.pos),t0=Date.now(),dur=delay(360);
   beep(460+(steps-left)*45,.06,"sine",.045);
   (function anim(){var k=Math.min((Date.now()-t0)/dur,1),e=k*k*(3-2*k);
@@ -843,7 +843,15 @@ function land(p,diceSum,rentMult){
  log(p.token+" "+p.name+" 到达 <b>"+(t.flag||t.icon||"")+" "+t.name+"</b>");
  if(isProp(t)){var pr=G.props[idx];
   if(pr.owner<0)return offerBuy(p,idx);
-  if(pr.owner===G.players.indexOf(p)){log("这是自己的地盘，免租");return afterAction(p)}
+  if(pr.owner===G.players.indexOf(p)){log("这是自己的地盘，免租");
+   if(t.type==="country"&&pr.houses<5&&!pr.mortgaged&&p.money>=houseCost(t)){
+    if(p.isAI){if(p.money>=houseCost(t)+800){p.money-=houseCost(t);pr.houses++;
+      log("🏗️ "+p.name+" 踩到自己的"+t.name+"，升级到【"+LEVEL_NAMES[pr.houses]+"】");sfx("build");updateUI()}
+     return afterAction(p)}
+    G.pending={player:G.players.indexOf(p),type:"upgrade",tile:idx};updateUI();
+    if(isMine(p))showUpgradeModal(idx);
+    return}
+   return afterAction(p)}
   var owner=G.players[pr.owner],rent=calcRent(idx,diceSum||7,rentMult);
   if(rent<=0){log(t.name+" 已抵押，免收租金");return afterAction(p)}
   log("💸 "+p.name+" 向 "+owner.name+" 交 <b>"+t.name+" 租金 "+fmt(rent)+"</b>","bad");
@@ -1063,19 +1071,29 @@ function aiLiquidate(p,creditor){
 
 /* ---------- 资产 / 建设 / 抵押（真人） ---------- */
 function canBuild(p,idx){var t=TILES[idx],pr=G.props[idx];
- if(t.type==="country"&&groupTiles(t.group).some(function(j){return G.props[j].mortgaged}))return false;
- if(t.type!=="country"||pr.owner!==G.players.indexOf(p)||pr.mortgaged||pr.houses>=5||!hasMonopoly(idx))return false;
+ if(t.type!=="country"||pr.owner!==G.players.indexOf(p)||pr.mortgaged||pr.houses>=5)return false;
  return p.money>=houseCost(t)}
+function showUpgradeModal(idx){var t=TILES[idx],pr=G.props[idx],p=G.players[NET.myIdx];
+ showModal('<h2>🏗️ 踩到自己的房子！</h2><p>'+(t.flag||t.icon)+' <b>'+t.name+'</b> 当前【'+LEVEL_NAMES[pr.houses]+'】'+levelIcons(pr.houses)+
+  '<br>升级到【'+LEVEL_NAMES[pr.houses+1]+'】需 <b style="color:#ffd34d">'+fmt(houseCost(t))+'</b>'+
+  '<br>租金 '+fmt(calcRent(idx,4))+' → <b style="color:#8df0b2">'+fmt(rentTable(t)[pr.houses+1])+'</b>'+
+  '<br>你的资金 '+fmt(p.money)+'</p>'+
+  '<div class="mbtns"><button class="gold" id="upYes" style="font-size:16px;padding:12px 22px">⬆️ 立刻升级</button><button class="ghost" id="upNo">先不升</button></div>');
+ $("upYes").onclick=function(){hideModal();
+  if(NET.mode==="join")sendAction({type:"upgradeAnswer",yes:true,pendId:G.pending&&G.pending.id});
+  else{G.pending=null;assetAction(NET.myIdx,idx,"build");afterAction(G.players[NET.myIdx])}};
+ $("upNo").onclick=function(){hideModal();
+  if(NET.mode==="join")sendAction({type:"upgradeAnswer",yes:false,pendId:G.pending&&G.pending.id});
+  else{G.pending=null;afterAction(G.players[NET.myIdx])}};
+}
 function levelIcons(n){return n===0?"空地":("🏠".repeat(Math.min(n,4))+(n===5?"🌆":""))}
 function buildReason(p,i){var t=TILES[i],pr=G.props[i];
  if(t.type!=="country")return "枢纽/事业不能建设，集齐同类租金更高";
  if(pr.mortgaged)return "已抵押，先赎回才能建设";
  if(pr.houses>=5)return "已满级【超级地标】";
  if(!hasMonopoly(i)){var gt=groupTiles(t.group),own=gt.filter(function(j){return G.props[j].owner===G.players.indexOf(p)}).length;
-  var missing=gt.filter(function(j){return G.props[j].owner!==G.players.indexOf(p)}).map(function(j){
-   var o=G.props[j].owner;return TILES[j].name+(o>=0?"（"+G.players[o].name+"）":"（无主）")}).join("、");
-  return "集齐"+GROUPS[t.group].name+"才能建设：已拥有 "+own+"/"+gt.length+"，还差 "+missing+"，可点「交易」换过来"}
- if(groupTiles(t.group).some(function(j){return G.props[j].mortgaged}))return "同色地区有抵押，先赎回才能建设";
+  if(p.money<houseCost(t))return "钱不够：建设需 "+fmt(houseCost(t))+"，你只有 "+fmt(p.money);
+  return ""}
  if(p.money<houseCost(t))return "钱不够：建设需 "+fmt(houseCost(t))+"，你只有 "+fmt(p.money);
  return ""}
 function openAssets(forced){window._assetsOpen=true;
@@ -1083,7 +1101,7 @@ function openAssets(forced){window._assetsOpen=true;
  var mine=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner===idx});
  var html='<h2>🏗️ 我的资产（随时可看可建）</h2><p>资金 <b style="color:#ffd34d">'+fmt(p.money)+'</b>'+
   (forced&&p.money<0?'<br><span style="color:#ff9a9a">⚠️ 欠债 '+fmt(-p.money)+'，必须变卖/抵押到资金≥0，或宣布破产</span>':"")+
-  '<br><span style="font-size:12px">集齐同色地区后点金色「升级」按钮建设，租金立刻大涨；棋盘上你的地是金框+你的座驾徽章</span></p>';
+  '<br><span style="font-size:12px">自己的国家随时点金色「升级」建设，集齐同色租金再翻倍；棋盘上你的地是金框+你的座驾徽章</span></p>';
  if(!mine.length)html+='<p>还没有任何国家/枢纽，踩到无主之地时买下它！</p>';
  html+=mine.map(function(i){var t=TILES[i],pr=G.props[i],btns="",reason=buildReason(p,i);
   if(t.type==="country"&&pr.houses<5){
@@ -1134,45 +1152,59 @@ function openTrade(){
  var p=G.players[NET.myIdx],idx=NET.myIdx;
  var mine=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner===idx&&G.props[i].houses===0&&!G.props[i].mortgaged});
  var theirs=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner>=0&&G.props[i].owner!==idx&&G.props[i].houses===0&&!G.props[i].mortgaged});
- if(!mine.length||!theirs.length){
-  showModal('<h2>🤝 交易</h2><p style="text-align:left">现在还不能交易：<br>· 你可交易的资产（无建筑、未抵押）：<b>'+mine.length+' 处</b><br>· 对方可交易的资产：<b>'+theirs.length+' 处</b><br><br>双方各至少有 1 处无建筑资产才能报价。有建筑的国家要先在「建设/资产」里卖掉建筑才能交易。</p><div class="mbtns"><button class="gold" onclick="hideModal()">知道了</button></div>');
+ if(!theirs.length){
+  showModal('<h2>🤝 交易</h2><p style="text-align:left">现在对方还没有可交易的资产（无建筑、未抵押）。等有人买下国家后就能用现金或资产换了。</p><div class="mbtns"><button class="gold" onclick="hideModal()">知道了</button></div>');
   return}
- showModal('<h2>🤝 发起交易</h2><p>用你的资产 + 现金，换对方的资产。<br>AI 会按价值判断，联机真人会收到弹窗决定。</p>'+
-  '<div class="setRow"><span>我出</span><select id="tradeMine">'+mine.map(function(i){return '<option value="'+i+'">'+TILES[i].name+'（'+fmt(TILES[i].price)+'）</option>'}).join("")+'</select></div>'+
-  '<div class="setRow"><span>加现金</span><input type="number" id="tradeCash" value="0" min="0" step="100" style="width:130px"></div>'+
+ showModal('<h2>🤝 发起交易</h2><p>可以纯现金买，也可以资产+现金换。<br>AI 直接接受交易，不审核；联机真人会收到弹窗决定。</p>'+
+  '<div class="setRow"><span>我出</span><select id="tradeMine"><option value="-1">💵 纯现金（不出地）</option>'+mine.map(function(i){return '<option value="'+i+'">'+TILES[i].name+'（'+fmt(TILES[i].price)+'）</option>'}).join("")+'</select></div>'+
+  '<div class="setRow"><span>现金</span><input type="number" id="tradeCash" value="1000" min="0" step="100" style="width:130px"></div>'+
   '<div class="setRow"><span>换对方</span><select id="tradeTheirs">'+theirs.map(function(i){return '<option value="'+i+'">'+TILES[i].name+'（'+G.players[G.props[i].owner].name+' · '+fmt(TILES[i].price)+'）</option>'}).join("")+'</select></div>'+
   '<div class="mbtns"><button class="gold" id="tradeGo">发出报价</button><button class="ghost" onclick="hideModal()">取消</button></div>');
  $("tradeGo").onclick=function(){var offer={from:idx,mine:+$("tradeMine").value,theirs:+$("tradeTheirs").value,cash:Math.max(0,+$("tradeCash").value||0)};
+  if(offer.mine<0&&offer.cash<=0){toast("纯现金交易要填现金金额");return}
   hideModal();if(NET.mode==="join")sendAction({type:"trade",offer:offer});else resolveTrade(offer)};
 }
 function resolveTrade(offer){
- if(!offer||!TILES[offer.mine]||!TILES[offer.theirs]||!isProp(TILES[offer.mine])||!isProp(TILES[offer.theirs]))return;
+ if(!offer||!TILES[offer.theirs]||!isProp(TILES[offer.theirs]))return;
+ if(offer.mine>=0&&(!TILES[offer.mine]||!isProp(TILES[offer.mine])))return;
  if(!isFinite(offer.cash)||offer.cash<0||offer.mine===offer.theirs)return;
- if(G.props[offer.mine].houses||G.props[offer.theirs].houses)return;
+ if(offer.mine<0&&offer.cash<=0)return;
+ if((offer.mine>=0&&G.props[offer.mine].houses)||G.props[offer.theirs].houses)return;
  var from=G.players[offer.from],targetIdx=G.props[offer.theirs].owner,to=G.players[targetIdx];
- if(G.props[offer.mine].mortgaged||G.props[offer.theirs].mortgaged){if(isMine(from))toast("抵押中的资产不能交易");return}
+ if((offer.mine>=0&&G.props[offer.mine].mortgaged)||G.props[offer.theirs].mortgaged){if(isMine(from))toast("抵押中的资产不能交易");return}
  if(from.money<offer.cash){if(isMine(from))toast("现金不够，这笔报价发不出去");return}
- if(!to||from.money<offer.cash||G.props[offer.mine].owner!==offer.from)return;
- var giveVal=TILES[offer.mine].price+offer.cash,getVal=TILES[offer.theirs].price;
- if(TILES[offer.theirs].type==="country"&&groupTiles(TILES[offer.theirs].group).some(function(i){return G.props[i].owner===targetIdx}))getVal*=1.35;
- if(TILES[offer.mine].type==="country"&&groupTiles(TILES[offer.mine].group).every(function(i){return i===offer.mine||G.props[i].owner===targetIdx}))giveVal*=1.3;
- var accept=to.isAI?giveVal>=getVal*(0.95+0.2*to.pers):null;
+ if(!to||targetIdx===offer.from||(offer.mine>=0&&G.props[offer.mine].owner!==offer.from))return;
+ var giveVal=(offer.mine>=0?TILES[offer.mine].price:0)+offer.cash,getVal=TILES[offer.theirs].price;
+ var _need=getVal*(0.95+0.2*to.pers);
+ var accept=to.isAI?true:null; // AI直接交易，不审核不还价
  if(accept===null){ // 联机真人: 挂起等待
   G.pending={player:targetIdx,type:"trade",offer:offer};updateUI();log("🤝 "+from.name+" 向 "+to.name+" 发出交易报价");
-  if(isMine(to)||NET.mode==="pass"){showModal('<h2>🤝 交易报价</h2><p>'+from.token+' '+from.name+' 想用 <b>'+TILES[offer.mine].name+'</b>'+(offer.cash?" + "+fmt(offer.cash):"")+'<br>换你的 <b>'+TILES[offer.theirs].name+'</b></p><div class="mbtns"><button class="gold" id="hTrYes">接受</button><button class="ghost" id="hTrNo">拒绝</button></div>');
+  if(isMine(to)||NET.mode==="pass"){showModal('<h2>🤝 交易报价</h2><p>'+from.token+' '+from.name+' 想用 <b>'+(offer.mine>=0?TILES[offer.mine].name:"纯现金")+'</b>'+(offer.cash?(offer.mine>=0?" + ":"")+fmt(offer.cash):"")+'<br>换你的 <b>'+TILES[offer.theirs].name+'</b></p><div class="mbtns"><button class="gold" id="hTrYes">接受</button><button class="ghost" id="hTrNo">拒绝</button></div>');
    $("hTrYes").onclick=function(){hideModal();doTrade(offer)};
    $("hTrNo").onclick=function(){hideModal();G.pending=null;log("🤝 你拒绝了交易报价");updateUI()}}
+  var _pendRef=G.pending;
+  setTimeout(function(){if(G.pending===_pendRef){G.pending=null;log("🤝 交易报价超时自动拒绝");netToast("🤝 交易超时已拒绝");updateUI()}},45000);
   return}
- if(accept)doTrade(offer);else{log("🤝 "+to.name+" 拒绝了 "+from.name+" 的交易报价","bad");netToast("🤝 "+to.name+" 拒绝交易")}
+ if(accept){doTrade(offer);
+  if(isMine(from))showModal('<h2>🤝 交易成交！</h2><p>'+to.token+" "+to.name+' 接受了你的报价<br>你得到 <b>'+TILES[offer.theirs].name+'</b></p><div class="mbtns"><button class="gold" onclick="hideModal()">太好了</button></div>')}
+ else{log("🤝 "+to.name+" 拒绝了 "+from.name+" 的交易报价","bad");
+  var _diff=Math.max(50,Math.ceil((_need-giveVal)/50)*50);
+  if(isMine(from))showModal('<h2>🤝 '+to.name+' 还价</h2><p>「这个价我不换，<b style="color:#ffd34d">再加 '+fmt(_diff)+'</b> 我就把 <b>'+TILES[offer.theirs].name+'</b> 换给你。」</p>'+
+   '<div class="mbtns"><button class="gold" id="counterYes">加 '+fmt(_diff)+' 成交</button><button class="ghost" onclick="hideModal()">算了</button></div>');
+  if(isMine(from)&&$("counterYes"))$("counterYes").onclick=function(){hideModal();
+   if(from.money<offer.cash+_diff){toast("现金不够加价");return}
+   resolveTrade({from:offer.from,mine:offer.mine,theirs:offer.theirs,cash:offer.cash+_diff})};
+  netToast("🤝 "+to.name+" 拒绝交易，再加 "+fmt(_diff)+" 可成交")}
  updateUI();
 }
 function doTrade(offer){
  var from=G.players[offer.from],to=G.players[G.props[offer.theirs].owner];
- if(!to||G.props[offer.mine].owner!==offer.from||from.money<offer.cash||G.props[offer.mine].mortgaged||G.props[offer.theirs].mortgaged){
+ if(!to||(offer.mine>=0&&G.props[offer.mine].owner!==offer.from)||from.money<offer.cash||(offer.mine>=0&&G.props[offer.mine].mortgaged)||G.props[offer.theirs].mortgaged){
   log("🤝 交易失效（资产已变动）","bad");G.pending=null;updateUI();return}
- G.props[offer.mine].owner=G.players.indexOf(to);G.props[offer.theirs].owner=offer.from;
+ if(offer.mine>=0)G.props[offer.mine].owner=G.players.indexOf(to);
+ G.props[offer.theirs].owner=offer.from;
  from.money-=offer.cash;to.money+=offer.cash;
- log("🤝 交易成交："+from.name+" 用 "+TILES[offer.mine].name+(offer.cash?" + "+fmt(offer.cash):"")+" 换到 "+TILES[offer.theirs].name,"good");
+ log("🤝 交易成交："+from.name+" 用 "+(offer.mine>=0?TILES[offer.mine].name:"纯现金")+(offer.cash?(offer.mine>=0?" + ":"")+fmt(offer.cash):"")+" 换到 "+TILES[offer.theirs].name,"good");
  netToast("🤝 交易成交！");sfx("buy");G.pending=null;updateUI();
 }
 
@@ -1448,6 +1480,12 @@ function applyState(state){
    var sig=G.phase+"|"+G.players[NET.myIdx].money+"|"+G.props.map(function(pr){return pr.owner+","+pr.houses+","+(pr.mortgaged?1:0)}).join(";");
    if(sig!==window._assetSig){var sc=$("modalBox").scrollTop;openAssets(G.phase==="debt");$("modalBox").scrollTop=sc;window._assetSig=sig}}
  var key=G.pending?String(G.pending.id||JSON.stringify(G.pending)):"";
+ if(G.pending&&G.pending.type==="trade"&&G.pending.player===NET.myIdx&&window._tradeShownFor!==key){
+  window._tradeShownFor=key;var _o=G.pending.offer,_from=G.players[_o.from];
+  showModal('<h2>🤝 交易报价</h2><p>'+_from.token+" "+_from.name+' 想用 <b>'+(_o.mine>=0?TILES[_o.mine].name:"纯现金")+'</b>'+(_o.cash?(_o.mine>=0?" + ":"")+fmt(_o.cash):"")+'<br>换你的 <b>'+TILES[_o.theirs].name+'</b></p><div class="mbtns"><button class="gold" id="trYes2">接受</button><button class="ghost" id="trNo2">拒绝</button></div>');
+  $("trYes2").onclick=function(){hideModal();sendAction({type:"tradeAnswer",yes:true,pendId:G.pending&&G.pending.id})};
+  $("trNo2").onclick=function(){hideModal();sendAction({type:"tradeAnswer",yes:false,pendId:G.pending&&G.pending.id})};
+ }
  if(key&&key!==_lastPending&&G.pending.player===NET.myIdx){
   var pend=G.pending,p=G.players[NET.myIdx];NET._modalPend=pend.id;
   if(pend.type==="buy"){var t=TILES[pend.tile];
@@ -1455,6 +1493,7 @@ function applyState(state){
    $("gBuyYes").onclick=function(){hideModal();sendAction({type:"buy",yes:true,pendId:pend.id})};
    $("gBuyNo").onclick=function(){hideModal();sendAction({type:"buy",yes:false,pendId:pend.id})};}
   else if(pend.type==="jail")jailChoiceModal(true);
+  else if(pend.type==="upgrade")showUpgradeModal(pend.tile);
   else if(pend.type==="debt")openAssets(true);
   else if(pend.type==="trade"){var o=pend.offer,from=G.players[o.from];
    showModal('<h2>🤝 交易报价</h2><p>'+from.token+' '+from.name+' 想用 <b>'+TILES[o.mine].name+'</b>'+(o.cash?" + "+fmt(o.cash):"")+'<br>换你的 <b>'+TILES[o.theirs].name+'</b></p>'+
@@ -1479,6 +1518,9 @@ function handleRemoteAction(playerIdx,a){
  else if(a.type==="tradeAnswer"&&G.pending&&G.pending.type==="trade"&&G.pending.player===playerIdx){
   var offer=G.pending.offer;G.pending=null;
   if(a.yes)doTrade(offer);else{log("🤝 "+p.name+" 拒绝了交易报价","bad");updateUI()}}
+ else if(a.type==="upgradeAnswer"&&G.pending&&G.pending.type==="upgrade"&&G.pending.player===playerIdx){
+  var _tile=G.pending.tile;G.pending=null;
+  if(a.yes)assetAction(playerIdx,_tile,"build");afterAction(p)}
  else if(a.type==="debtDone"&&G.phase==="debt"&&G.turn===playerIdx&&p.money>=0)finishDebt(p);
  else if(a.type==="bankrupt"&&G.phase==="debt"&&G.turn===playerIdx)finishDebt(p);
 }
@@ -1558,7 +1600,7 @@ $("startBtn").onclick=function(){
   newGame(aiCount,startMoney,myToken,myName);
   log("🌍 环球大富翁开局！买下国家，向过境者收租！","good");
  }
- log("过起点领 ¥2,000 · 集齐同色地区租金翻倍 · 点国家看地契");
+ log("过起点领 ¥3,000 · 集齐同色地区租金翻倍 · 点国家看地契");
  updateUI();burst(500,470);sfx("win");
 };
 $("continueBtn").onclick=function(){if(!loadGame())toast("存档读取失败")};
@@ -1572,8 +1614,8 @@ $("rollBtn").onclick=function(){if(!G)return;var p=cur();if(!isMine(p)||G.phase!
  if(p.jail)jailChoiceModal(false);else rollFor(p)};
 $("buildBtn").onclick=function(){window._assetsOpen=true;openAssets(G&&G.phase==="debt")};
 $("tradeBtn").onclick=openTrade;
-$("speedBtn").onclick=function(){SPEED=SPEED<1.3?1.6:(SPEED<2?2.4:1);
- this.textContent="速度："+(SPEED<1.3?"正常":(SPEED<2?"快速":"极速"))};
+$("speedBtn").onclick=function(){SPEED=SPEED<3?3.4:(SPEED<4?4.8:2.4);
+ this.textContent="速度："+(SPEED<3?"快节奏":(SPEED<4?"快速":"极速"))};
 function setFsSim(on){
  document.body.classList[on?"add":"remove"]("fs-sim");
  $("fsBtn").textContent=on?"⛶ 退出横屏":"⛶ 全屏横屏";
@@ -1618,7 +1660,7 @@ $("rulesBtn").onclick=function(){showModal('<h2>🌍 玩法说明</h2><p style="
  '✈️ 交通枢纽集齐越多租金越高；⚡公共事业按骰子点数收费。<br>'+
  '🛂 只有一个骰子：掷6再掷一次，连掷三次6进海关；海关可用免扣留卡、¥500保释或掷6出狱。<br>'+
  '⚓ 税款进入奖金池，踩免税港全部拿走。资金为负须变卖资产，还不上就破产。<br>'+
- '🏆 最后一个没破产、或总资产先到 ¥90,000 的人称霸全球！<br><br>'+
+ '🏆 最后一个没破产、或总资产先到 ¥65,000 的人称霸全球！<br><br>'+
  '🌐 <b>联机</b>：房主创建房间拿到5位数字邀请码，朋友输入数字加入，房主点开始。最多5人真人对战、不补AI，掉线AI接管。</p>'+
  '<div class="mbtns"><button class="gold" onclick="hideModal()">知道了</button></div>')};
 cv.onclick=function(e){if(!G)return;var rect=cv.getBoundingClientRect();
