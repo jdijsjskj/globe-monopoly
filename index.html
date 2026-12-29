@@ -366,8 +366,8 @@ body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height
   <button id="continueBtn" style="display:none">继续上局</button>
  </div>
  <p style="text-align:left;background:rgba(255,211,77,.1);border:1px solid rgba(255,211,77,.35);border-radius:12px;padding:10px 14px">
- <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 集齐同色国家后点「建设」升级，租金暴涨；把所有对手的钱全部赢光、熬到他们全部破产才算赢</p>
- <p style="font-size:12px;color:#ffd34d">版本 20:52 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥1,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
+ <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 刚买下不能立刻升级，再次踩到自己的领地才能升级（或抽到升级卡）；把所有对手的钱全部赢光、熬到他们全部破产才算赢</p>
+ <p style="font-size:12px;color:#ffd34d">版本 21:09 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥1,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
 </div></div>
 
 <div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
@@ -417,7 +417,7 @@ var CHANCE=[
  {t:"全球巡演门票售罄，赚 ¥600",k:"money",v:600},{t:"行李丢失，赔偿 ¥1,440",k:"money",v:-1440},
  {t:"前进 3 格",k:"steps",v:3},{t:"后退 3 格",k:"steps",v:-3},
  {t:"前往最近的交通枢纽，租金双倍",k:"hub"},{t:"每位玩家付你 ¥250 专利费",k:"collect",v:250},
- {t:"城市维护：每级建筑付 ¥250，地标塔付 ¥1,800",k:"repair"},{t:"中了环球彩票，赚 ¥1,250",k:"money",v:1250},
+ {t:"城市维护：每级建筑付 ¥250，地标塔付 ¥1,800",k:"repair"},{t:"建设基金：随机一处自己的领地免费升级一级",k:"upgrade"},
  {t:"直飞法国巴黎",k:"goto",v:18},{t:"给每位玩家发 ¥500 红包",k:"payeach",v:500}
 ];
 var FATE=[
@@ -428,7 +428,7 @@ var FATE=[
  {t:"股票分红 ¥750",k:"money",v:750},{t:"罚款 ¥900",k:"money",v:-900},
  {t:"前进到免税港，拿奖金池",k:"goto",v:20},{t:"后退 2 格",k:"steps",v:-2},
  {t:"城市维护：每级建筑付 ¥200，地标塔付 ¥800",k:"repair2"},{t:"卖掉收藏品，赚 ¥450",k:"money",v:450},
- {t:"慈善捐款 ¥700",k:"money",v:-1260},{t:"环球旅行补贴 ¥1,800",k:"money",v:900}
+ {t:"慈善捐款 ¥700",k:"money",v:-1260},{t:"领地扩建：随机一处自己的领地免费升级一级",k:"upgrade"}
 ];
 
 /* ---------- 国旗资产（flagcdn 现成图，加载失败回退 emoji） ---------- */
@@ -730,7 +730,7 @@ function updateUI(){
  else if(isMine(p)&&G.phase==="roll"){
    var canB=G.props.some(function(pr,i){return canBuild(me,i)});
    var nearMono=false;G.props.forEach(function(pr,i){if(TILES[i].type==="country"&&pr.owner===NET.myIdx){var gt=groupTiles(TILES[i].group);if(gt.filter(function(j){return G.props[j].owner===NET.myIdx}).length===gt.length-1)nearMono=true}});
-   coach=canB?"🏗️ 你已有国家可升级！点「建设/资产」升级，租金大涨":(nearMono?"🎯 你只差一个国家就集齐同色地区，留意交易或拍卖机会":"🎲 轮到你了，点「掷骰子」前进，踩到无主国家记得买下");
+   coach=canB?"🏗️ 再次踩到自己的领地才能升级，或抽机会/命运升级卡":(nearMono?"🎯 你只差一个国家就集齐同色地区，留意交易或拍卖机会":"🎲 轮到你了，点「掷骰子」前进，踩到无主国家记得买下");
    if(me.money<1200)coach="💸 资金紧张：可点「建设/资产」抵押闲置国家换现金";
  }
  else if(p.isAI)coach="🤖 "+p.name+" 正在行动，看它踩到谁的国家交租…";
@@ -892,6 +892,9 @@ function applyCard(p,card){
  var done=function(){afterAction(p)};
  if(card.k==="money"){if(card.v>0){p.money+=card.v;floatText(p.pos,"+"+fmt(card.v),"#8df0b2");sfx("coin");updateUI();done()}
   else{pay(p,-card.v,null,done,true)}}
+ else if(card.k==="upgrade"){var cands=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner===G.players.indexOf(p)&&TILES[i].type==="country"&&G.props[i].houses<4&&!G.props[i].mortgaged});
+  if(cands.length){var ui=cands[rnd(0,cands.length-1)];G.props[ui].houses++;log("🏗️ "+p.name+" 抽到升级卡，"+TILES[ui].name+" 免费升级到【"+LEVEL_NAMES[G.props[ui].houses]+"】");netToast("🏗️ "+TILES[ui].name+" 升级到【"+LEVEL_NAMES[G.props[ui].houses]+"】");floatText(ui,"⬆️ 升级","#8df0b2");sfx("build")}else{p.money+=500;log(p.name+" 没有可升级的领地，银行补贴 ¥500");sfx("coin")}
+  updateUI();done()}
  else if(card.k==="jailcard"){p.jailCards++;updateUI();done()}
  else if(card.k==="jail"){sendJail(p)}
  else if(card.k==="goto"){var dist=(card.v-p.pos+40)%40;if(dist===0){land(p,G.dice[0]);return}moveSteps(p,dist,function(){land(p,G.dice[0])})}
@@ -1036,20 +1039,9 @@ function aiTrade(p){
   }}
 }
 function aiBuild(p){
- /* 先赎回抵押，否则永远建不了房、收不了租 */
+ /* 升级只能再次踩到自己领地或抽到升级卡；这里只赎回抵押 */
  G.props.forEach(function(pr,i){if(pr.owner===G.players.indexOf(p)&&pr.mortgaged&&p.money>TILES[i].price*0.55+1500*p.pers){
   pr.mortgaged=false;p.money-=TILES[i].price*0.55;log(p.name+" 赎回 "+TILES[i].name)}});
- var changed=true,guard=0;
- while(changed&&guard++<12){changed=false;
-  for(var i=0;i<40;i++){var t=TILES[i],pr=G.props[i];
-   if(t.type!=="country"||pr.owner!==G.players.indexOf(p)||!canBuild(p,i))continue;
-   var mates=groupTiles(t.group),minH=Math.min.apply(null,mates.map(function(j){return G.props[j].houses}));
-   if(pr.houses>minH)continue;
-   var cost=houseCost(t);
-   if(p.money-cost>1100*p.pers){p.money-=cost;pr.houses++;changed=true;
-    log("🏗️ "+p.name+" 把 "+t.name+" 建设到【"+LEVEL_NAMES[pr.houses]+"】");sfx("build");updateUI();break}
-  }
- }
 }
 function aiLiquidate(p,creditor){
  var idx=G.players.indexOf(p);
@@ -1080,7 +1072,7 @@ function showUpgradeModal(idx){var t=TILES[idx],pr=G.props[idx],p=G.players[NET.
   '<div class="mbtns"><button class="gold" id="upYes" style="font-size:16px;padding:12px 22px">⬆️ 立刻升级</button><button class="ghost" id="upNo">先不升</button></div>');
  $("upYes").onclick=function(){hideModal();
   if(NET.mode==="join")sendAction({type:"upgradeAnswer",yes:true,pendId:G.pending&&G.pending.id});
-  else{G.pending=null;assetAction(NET.myIdx,idx,"build");afterAction(G.players[NET.myIdx])}};
+  else{G.pending=null;G._allowBuild={player:NET.myIdx,tile:idx};assetAction(NET.myIdx,idx,"build");afterAction(G.players[NET.myIdx])}};
  $("upNo").onclick=function(){hideModal();
   if(NET.mode==="join")sendAction({type:"upgradeAnswer",yes:false,pendId:G.pending&&G.pending.id});
   else{G.pending=null;afterAction(G.players[NET.myIdx])}};
@@ -1098,14 +1090,13 @@ function buildReason(p,i){var t=TILES[i],pr=G.props[i];
 function openAssets(forced){window._assetsOpen=true;
  var p=G.players[NET.myIdx],idx=NET.myIdx;
  var mine=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner===idx});
- var html='<h2>🏗️ 我的资产（随时可看可建）</h2><p>资金 <b style="color:#ffd34d">'+fmt(p.money)+'</b>'+
+ var html='<h2>🏗️ 我的资产（随时可看）</h2><p>资金 <b style="color:#ffd34d">'+fmt(p.money)+'</b>'+
   (forced&&p.money<0?'<br><span style="color:#ff9a9a">⚠️ 欠债 '+fmt(-p.money)+'，必须变卖/抵押到资金≥0，或宣布破产</span>':"")+
-  '<br><span style="font-size:12px">自己的国家随时点金色「升级」建设，集齐同色租金再翻倍；棋盘上你的地是金框+你的座驾徽章</span></p>';
+  '<br><span style="font-size:12px">刚买下不能立刻升级：只有再次踩到自己的领地才能付费升级，或抽到机会/命运升级卡随机免费升级一处；集齐同色租金翻倍</span></p>';
  if(!mine.length)html+='<p>还没有任何国家/枢纽，踩到无主之地时买下它！</p>';
  html+=mine.map(function(i){var t=TILES[i],pr=G.props[i],btns="",reason=buildReason(p,i);
   if(t.type==="country"&&pr.houses<4){
-   if(canBuild(p,i))btns+='<button class="small gold" data-act="build" data-i="'+i+'" style="font-size:14px;padding:10px 14px">⬆️ 升级到'+LEVEL_NAMES[pr.houses+1]+' '+fmt(houseCost(t))+'</button> ';
-   else btns+='<div style="color:#ffb3b3;font-size:11.5px;line-height:1.45;margin:3px 0">🔒 '+reason+'</div>'}
+   btns+='<div style="color:#ffd34d;font-size:11.5px;line-height:1.45;margin:3px 0">⬆️ 再次踩到这里可升级到'+LEVEL_NAMES[pr.houses+1]+'（'+fmt(houseCost(t))+'），或抽升级卡</div>'}
   if(t.type==="country"&&pr.houses>0)btns+='<button class="small" data-act="sellhouse" data-i="'+i+'">卖建筑 +'+fmt(houseCost(t)/2)+'</button> ';
   var groupHouses=t.type==="country"&&groupTiles(t.group).some(function(j){return G.props[j].houses>0});
   if(!pr.mortgaged&&!groupHouses)btns+='<button class="small" data-act="mortgage" data-i="'+i+'">抵押 +'+fmt(t.price/2)+'</button> ';
@@ -1140,7 +1131,7 @@ function assetAction(playerIdx,i,act){
  if(NET.mode==="join"&&playerIdx===NET.myIdx){sendAction({type:"asset",tile:i,act:act});return}
  var p=G.players[playerIdx],t=TILES[i],pr=G.props[i];
  if(pr.owner!==playerIdx)return;
- if(act==="build"&&canBuild(p,i)){p.money-=houseCost(t);pr.houses++;log("🏗️ "+p.name+" 把 "+t.name+" 建设到【"+LEVEL_NAMES[pr.houses]+"】",isMine(p)?"me":"");sfx("build");var c=tileCenter(i);burst(c.x,c.y)}
+ if(act==="build"&&G._allowBuild&&G._allowBuild.player===playerIdx&&G._allowBuild.tile===i&&canBuild(p,i)){G._allowBuild=null;p.money-=houseCost(t);pr.houses++;log("🏗️ "+p.name+" 把 "+t.name+" 建设到【"+LEVEL_NAMES[pr.houses]+"】",isMine(p)?"me":"");sfx("build");var c=tileCenter(i);burst(c.x,c.y)}
  else if(act==="sellhouse"&&pr.houses>0&&pr.houses>0){pr.houses--;p.money+=houseCost(t)/2;log(p.name+" 变卖 "+t.name+" 一级建筑");sfx("coin")}
  else if(act==="mortgage"&&!pr.mortgaged&&pr.houses===0&&(t.type!=="country"||groupTiles(t.group).every(function(j){return G.props[j].houses===0}))){pr.mortgaged=true;p.money+=t.price/2;log(p.name+" 抵押 "+t.name+" 得 "+fmt(t.price/2));sfx("coin")}
  else if(act==="redeem"&&pr.mortgaged&&p.money>=t.price*0.55){pr.mortgaged=false;p.money-=t.price*0.55;log(p.name+" 赎回 "+t.name);sfx("buy")}
@@ -1519,7 +1510,7 @@ function handleRemoteAction(playerIdx,a){
   if(a.yes)doTrade(offer);else{log("🤝 "+p.name+" 拒绝了交易报价","bad");updateUI()}}
  else if(a.type==="upgradeAnswer"&&G.pending&&G.pending.type==="upgrade"&&G.pending.player===playerIdx){
   var _tile=G.pending.tile;G.pending=null;
-  if(a.yes)assetAction(playerIdx,_tile,"build");afterAction(p)}
+  if(a.yes){G._allowBuild={player:playerIdx,tile:_tile};assetAction(playerIdx,_tile,"build")}afterAction(p)}
  else if(a.type==="debtDone"&&G.phase==="debt"&&G.turn===playerIdx&&p.money>=0)finishDebt(p);
  else if(a.type==="bankrupt"&&G.phase==="debt"&&G.turn===playerIdx)finishDebt(p);
 }
@@ -1655,7 +1646,7 @@ $("copyLogBtn").onclick=function(){
 $("rulesBtn").onclick=function(){showModal('<h2>🌍 玩法说明</h2><p style="text-align:left">'+
  '🎲 轮到你时掷骰前进，踩到无主国家/枢纽可买下，放弃则拍卖。<br>'+
  '💸 别人踩到你的国家要交过境租金；集齐同色地区租金翻倍，建设升级（小镇→城市→摩天楼→地标塔（共4级））租金暴涨。<br>'+
- '🏗️ 轮到你掷骰前可点「建设/资产」建房、抵押、赎回；🤝 可向其他玩家报价交易。<br>'+
+ '🏗️ 刚买下不能立刻升级：只有再次踩到自己的领地才能付费升级，或抽到机会/命运升级卡随机免费升级一处；资产面板可抵押、赎回、卖建筑。🤝 可向其他玩家报价交易。<br>'+
  '✈️ 交通枢纽集齐越多租金越高；⚡公共事业按骰子点数收费。<br>'+
  '🛂 只有一个骰子：掷6再掷一次，连掷三次6进海关；海关可用免扣留卡、¥1,000保释或掷6出狱。<br>'+
  '⚓ 税款进入奖金池，踩免税港全部拿走。资金为负须变卖资产，还不上就破产。<br>'+
