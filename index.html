@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>环球大富翁 · 国家收租</title>
 <style>
@@ -293,6 +294,17 @@ body.fs-sim #fsExit{transform:rotate(90deg);right:auto;left:14px;bottom:40px;min
 .cdWho{font-size:12px;opacity:.75}
 body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
 @media(orientation:landscape) and (max-height:600px){.cdStage{width:160px;height:218px}.cdIcon{font-size:42px}.cdTitle{font-size:20px}.cdText{font-size:14px}}
+
+@media(max-width:900px){
+ header{flex-wrap:nowrap;padding:6px 8px}
+ header>div:first-child{min-width:0}
+ h1{font-size:14px;letter-spacing:0;white-space:nowrap}
+ .hbtns{white-space:nowrap;flex:0 0 auto}
+ .hbtns button{margin-left:4px;padding:6px;font-size:11px;min-height:38px}
+ #board{width:calc(100vw - 14px);height:calc(100vw - 14px)}
+ #ctrlCard{position:static}
+ .die{width:52px;height:52px}
+}
 </style>
 </head>
 <body>
@@ -355,7 +367,7 @@ body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height
  </div>
  <p style="text-align:left;background:rgba(255,211,77,.1);border:1px solid rgba(255,211,77,.35);border-radius:12px;padding:10px 14px">
  <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 集齐同色国家后点「建设」升级，租金暴涨；总资产先到 ¥90,000 或熬到其他人破产就赢</p>
- <p style="font-size:12px;color:#8fb8da">过起点领 ¥2,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
+ <p style="font-size:12px;color:#ffd34d">版本 19:47 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥2,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
 </div></div>
 
 <div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
@@ -560,7 +572,9 @@ function drawTileBase(c,i){
  else if(t.type==="gotojail"){c.font="13px sans-serif";c.fillStyle="#c0392b";c.fillText("直接进海关",0,-58)}
  c.restore();
 }
+var _frame=0;
 function drawDynamic(){
+ if((++_frame%150)===0)drawStatic();
  ctx.clearRect(0,0,1000,1000);ctx.drawImage(staticCv,0,0);
  planeT+=0.006;
  /* 绕地球的飞机航线 */
@@ -1325,6 +1339,8 @@ function loadGame(){try{var s=NET._save;if(!s)return false;
 
 /* ---------- 初始化 / 事件 ---------- */
 drawStatic();drawDynamic();drawDice(6,$("die1"));
+document.addEventListener("visibilitychange",function(){if(!document.hidden)drawStatic()});
+window.addEventListener("focus",drawStatic);window.addEventListener("resize",drawStatic);
 
 function showOnline(on){
  $("mainMenu").style.display=on?"none":"";
