@@ -367,7 +367,7 @@ body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height
  </div>
  <p style="text-align:left;background:rgba(255,211,77,.1);border:1px solid rgba(255,211,77,.35);border-radius:12px;padding:10px 14px">
  <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 集齐同色国家后点「建设」升级，租金暴涨；把所有对手的钱全部赢光、熬到他们全部破产才算赢</p>
- <p style="font-size:12px;color:#ffd34d">版本 20:46 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥3,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
+ <p style="font-size:12px;color:#ffd34d">版本 20:48 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥1,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
 </div></div>
 
 <div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
@@ -388,7 +388,7 @@ var GROUPS={sea:{name:"东南亚",color:"#8d5524"},asia:{name:"亚洲走廊",col
 function C(name,flag,price,group,mark){return{type:"country",name:name,flag:flag,price:price,group:group,mark:mark}}
 var TILES=[
  {type:"go",name:"环球起点",icon:"🏁"},
- C("泰国","🇹🇭",600,"sea","🛕"),{type:"fate",name:"命运",icon:"🔮"},C("越南","🇻🇳",600,"sea","🏮"),{type:"tax",name:"关税",icon:"🧾",amount:2000},
+ C("泰国","🇹🇭",600,"sea","🛕"),{type:"fate",name:"命运",icon:"🔮"},C("越南","🇻🇳",600,"sea","🏮"),{type:"tax",name:"关税",icon:"🧾",amount:3000},
  {type:"hub",name:"国际机场",icon:"✈️",price:2000},
  C("印度尼西亚","🇮🇩",1000,"asia","🌋"),{type:"chance",name:"机会",icon:"❓"},C("印度","🇮🇳",1000,"asia","🕌"),C("土耳其","🇹🇷",1200,"asia","🕌"),
  {type:"jail",name:"海关",icon:"🛂"},
@@ -402,7 +402,7 @@ var TILES=[
  {type:"gotojail",name:"海关拦截",icon:"🚨"},
  C("澳大利亚","🇦🇺",3000,"pac","🦘"),C("日本","🇯🇵",3000,"pac","🗻"),{type:"fate",name:"命运",icon:"🔮"},C("韩国","🇰🇷",3200,"pac","🏯"),
  {type:"hub",name:"太空站",icon:"🛰️",price:2000},
- {type:"chance",name:"机会",icon:"❓"},C("中国","🇨🇳",3500,"super","🐉"),{type:"tax",name:"奢侈税",icon:"💎",amount:1000},C("美国","🇺🇸",4000,"super","🗽")
+ {type:"chance",name:"机会",icon:"❓"},C("中国","🇨🇳",3500,"super","🐉"),{type:"tax",name:"奢侈税",icon:"💎",amount:2000},C("美国","🇺🇸",4000,"super","🗽")
 ];
 function isProp(t){return t.type==="country"||t.type==="hub"||t.type==="util"}
 function houseCost(t){var side=Math.floor(TILES.indexOf(t)/10);return 500+side*500}
@@ -411,24 +411,24 @@ function rentTable(t){var b=baseRent(t);return[b,b*5,b*15,b*45,b*65,b*85]}
 var LEVEL_NAMES=["未建设","小镇","城市","摩天楼","地标塔","超级地标"];
 
 var CHANCE=[
- {t:"航班延误赔偿，银行赔你 ¥1,500",k:"money",v:1500},{t:"投资科技股大涨，赚 ¥2,000",k:"money",v:2000},
- {t:"直飞中国，路过起点照领工资",k:"goto",v:37},{t:"直飞环球起点，领 ¥3,000",k:"goto",v:0},
+ {t:"航班延误赔偿，银行赔你 ¥750",k:"money",v:750},{t:"投资科技股大涨，赚 ¥1,000",k:"money",v:1000},
+ {t:"直飞中国，路过起点照领工资",k:"goto",v:37},{t:"直飞环球起点，领 ¥1,000",k:"goto",v:0},
  {t:"被海关扣留，立刻前往海关",k:"jail"},{t:"获得一张免扣留卡",k:"jailcard"},
- {t:"全球巡演门票售罄，赚 ¥1,200",k:"money",v:1200},{t:"行李丢失，赔偿 ¥800",k:"money",v:-800},
+ {t:"全球巡演门票售罄，赚 ¥600",k:"money",v:600},{t:"行李丢失，赔偿 ¥1,440",k:"money",v:-1440},
  {t:"前进 3 格",k:"steps",v:3},{t:"后退 3 格",k:"steps",v:-3},
- {t:"前往最近的交通枢纽，租金双倍",k:"hub"},{t:"每位玩家付你 ¥500 专利费",k:"collect",v:500},
- {t:"城市维护：每级建筑付 ¥250，超级地标付 ¥1,000",k:"repair"},{t:"中了环球彩票，赚 ¥2,500",k:"money",v:2500},
- {t:"直飞法国巴黎",k:"goto",v:18},{t:"给每位玩家发 ¥300 红包",k:"payeach",v:300}
+ {t:"前往最近的交通枢纽，租金双倍",k:"hub"},{t:"每位玩家付你 ¥250 专利费",k:"collect",v:250},
+ {t:"城市维护：每级建筑付 ¥250，超级地标付 ¥1,800",k:"repair"},{t:"中了环球彩票，赚 ¥1,250",k:"money",v:1250},
+ {t:"直飞法国巴黎",k:"goto",v:18},{t:"给每位玩家发 ¥500 红包",k:"payeach",v:500}
 ];
 var FATE=[
- {t:"遗产继承，获得 ¥1,000",k:"money",v:1000},{t:"医疗费用，付 ¥600",k:"money",v:-600},
- {t:"退税到账 ¥800",k:"money",v:800},{t:"学费账单，付 ¥1,000",k:"money",v:-1000},
- {t:"生日！每位玩家送你 ¥400",k:"collect",v:400},{t:"获得一张免扣留卡",k:"jailcard"},
+ {t:"遗产继承，获得 ¥500",k:"money",v:500},{t:"医疗费用，付 ¥1,080",k:"money",v:-1080},
+ {t:"退税到账 ¥400",k:"money",v:400},{t:"学费账单，付 ¥1,800",k:"money",v:-1800},
+ {t:"生日！每位玩家送你 ¥200",k:"collect",v:200},{t:"获得一张免扣留卡",k:"jailcard"},
  {t:"被海关扣留，立刻前往海关",k:"jail"},{t:"直飞日本东京",k:"goto",v:32},
- {t:"股票分红 ¥1,500",k:"money",v:1500},{t:"罚款 ¥500",k:"money",v:-500},
+ {t:"股票分红 ¥750",k:"money",v:750},{t:"罚款 ¥900",k:"money",v:-900},
  {t:"前进到免税港，拿奖金池",k:"goto",v:20},{t:"后退 2 格",k:"steps",v:-2},
- {t:"城市维护：每级建筑付 ¥200，超级地标付 ¥800",k:"repair2"},{t:"卖掉收藏品，赚 ¥900",k:"money",v:900},
- {t:"慈善捐款 ¥700",k:"money",v:-700},{t:"环球旅行补贴 ¥1,800",k:"money",v:1800}
+ {t:"城市维护：每级建筑付 ¥200，超级地标付 ¥800",k:"repair2"},{t:"卖掉收藏品，赚 ¥450",k:"money",v:450},
+ {t:"慈善捐款 ¥700",k:"money",v:-1260},{t:"环球旅行补贴 ¥1,800",k:"money",v:900}
 ];
 
 /* ---------- 国旗资产（flagcdn 现成图，加载失败回退 emoji） ---------- */
@@ -455,7 +455,9 @@ function newGame(aiCount,startMoney,myToken,myName,humanList){
  }
  G={players:players,props:TILES.map(function(){return{owner:-1,houses:0,mortgaged:false}}),
     turn:0,pot:0,round:1,doubles:0,phase:"roll",pending:null,dice:[1,1],over:false,started:true};
- players.forEach(function(p){p.disp=tileCenter(0)});
+ var _pool=["✈️","🚀","🚢","🚗","🚁","🚂","🛸","🏎️","⛵","🎈"];
+ for(var _ti=_pool.length-1;_ti>0;_ti--){var _tj=rnd(0,_ti),_tt=_pool[_ti];_pool[_ti]=_pool[_tj];_pool[_tj]=_tt}
+ players.forEach(function(p,i){p.token=_pool[i%_pool.length];p.disp=tileCenter(0)});
 }
 function mkP(d,m){return{name:d.name,token:d.token,color:d.color,isAI:d.isAI,remote:false,money:m,pos:0,jail:false,jailTurns:0,jailCards:0,bankrupt:false,pers:d.pers||1,stats:{rentIn:0,rentOut:0,buys:0}}}
 function cur(){return G.players[G.turn]}
@@ -566,7 +568,7 @@ function drawTileBase(c,i){
  c.fillStyle="#1c2b36";c.fillText(t.name,0,corner?64:58);
  if(isProp(t)){c.font="900 16px sans-serif";c.fillStyle="#ffffff";c.fillText(fmt(t.price),0,-57)}
  else if(t.type==="tax"){c.font="700 15px sans-serif";c.fillStyle="#c0392b";c.fillText("付 "+fmt(t.amount),0,34)}
- else if(t.type==="go"){c.font="700 16px sans-serif";c.fillStyle="#1e8449";c.fillText("过此领 ¥3,000",0,-58)}
+ else if(t.type==="go"){c.font="700 16px sans-serif";c.fillStyle="#1e8449";c.fillText("过此领 ¥1,000",0,-58)}
  else if(t.type==="jail"){c.font="13px sans-serif";c.fillStyle="#555";c.fillText("探监 / 被扣留",0,-58)}
  else if(t.type==="parking"){c.font="13px sans-serif";c.fillStyle="#555";c.fillText("拿走奖金池",0,-58)}
  else if(t.type==="gotojail"){c.font="13px sans-serif";c.fillStyle="#c0392b";c.fillText("直接进海关",0,-58)}
@@ -749,7 +751,7 @@ function groupTiles(g){var a=[];TILES.forEach(function(t,i){if(t.type==="country
 function hasMonopoly(idx){var t=TILES[idx];if(t.type!=="country")return false;var o=G.props[idx].owner;if(o<0)return false;
  return groupTiles(t.group).every(function(i){return G.props[i].owner===o})}
 function calcRent(idx,diceSum,mult){var t=TILES[idx],pr=G.props[idx];if(pr.mortgaged)return 0;
- var infl=1+Math.floor(Math.max(0,(G?G.round:1)-1)/6)*0.4;
+ var infl=1.6+Math.floor(Math.max(0,(G?G.round:1)-1)/6)*0.5;
  if(t.type==="country"){if(pr.houses>0)return Math.round(rentTable(t)[pr.houses]*infl);
   return Math.round(baseRent(t)*(hasMonopoly(idx)?2:1)*infl)}
  if(t.type==="hub"){var n=G.props.filter(function(q,i){return q.owner===pr.owner&&TILES[i].type==="hub"}).length;return Math.round(250*Math.pow(2,n-1)*(mult||1)*infl)}
@@ -768,6 +770,11 @@ function startTurn(){
  else if(isRemoteHuman(p)){G.pending={player:G.turn,type:p.jail?"jail":"roll"};updateUI()}
 }
 function checkRichWin(){return false}
+function nextTurn(){
+ if(alive().length<=1)return gameOver();
+ var n=G.turn;do{n=(n+1)%G.players.length;if(n===0)G.round++}while(G.players[n].bankrupt);
+ G.turn=n;startTurn();
+}
 function afterAction(p){
  if(G.over||checkRichWin())return;
  if(p.bankrupt||alive().length<=1)return nextTurn();
@@ -789,8 +796,8 @@ function rollFor(p){
    if(d===6){p.jail=false;p.jailTurns=0;log(p.name+" 掷出6点，离开海关！","good");netToast("🔓 "+p.name+" 6点出海关");
     G._again=false;moveSteps(p,d,function(){land(p,d)});}
    else{p.jailTurns++;
-    if(p.jailTurns>=3){log(p.name+" 扣满3轮，交 ¥500 保释金出海关","bad");
-     pay(p,500,null,function(){if(p.bankrupt)return nextTurn();p.jail=false;p.jailTurns=0;G.phase="roll";moveSteps(p,d,function(){land(p,d)})},true);}
+    if(p.jailTurns>=3){log(p.name+" 扣满3轮，交 ¥1,000 保释金出海关","bad");
+     pay(p,1000,null,function(){if(p.bankrupt)return nextTurn();p.jail=false;p.jailTurns=0;G.phase="roll";moveSteps(p,d,function(){land(p,d)})},true);}
     else{log(p.name+" 没掷出6点，继续扣留（"+p.jailTurns+"/3）","bad");setTimeout(nextTurn,delay(600))}}
    updateUI();return;
   }
@@ -817,7 +824,7 @@ function moveSteps(p,steps,cb,back){
    return setTimeout(cb,delay(200))}
   var from=tileCenter(p.pos);
   p.pos=back?(p.pos+39)%40:(p.pos+1)%40;
-  if(!back&&p.pos===0){p.money+=3000;log(p.name+" 路过环球起点，领 ¥3,000","good");floatText(0,"+¥3,000","#8df0b2");sfx("coin")}
+  if(!back&&p.pos===0){p.money+=1000;log(p.name+" 路过环球起点，领 ¥1,000","good");floatText(0,"+¥1,000","#8df0b2");sfx("coin")}
   var to=tileCenter(p.pos),t0=Date.now(),dur=delay(360);
   beep(460+(steps-left)*45,.06,"sine",.045);
   (function anim(){var k=Math.min((Date.now()-t0)/dur,1),e=k*k*(3-2*k);
@@ -1005,7 +1012,7 @@ function aiTurn(p,again){
  if(!again){aiTrade(p);aiBuild(p)}
  if(p.jail){
   if(p.jailCards>0){p.jailCards--;p.jail=false;log(p.name+" 使用免扣留卡离开海关","good")}
-  else if(p.money>=4000||(G.round>14&&p.money>=500)){log(p.name+" 交 ¥500 保释金离开海关");p.money-=500;G.pot+=500;p.jail=false}
+  else if(p.money>=4000||(G.round>14&&p.money>=500)){log(p.name+" 交 ¥1,000 保释金离开海关");p.money-=1000;G.pot+=1000;p.jail=false}
   updateUI();
  }
  rollFor(p);
@@ -1521,7 +1528,7 @@ function jailChoiceModal(remote){
  showModal('<h2>🛂 海关扣留</h2><p>你被扣留在海关（已扣 '+p.jailTurns+' 轮，满3轮强制保释）。<br>资金 '+fmt(p.money)+(p.jailCards?" · 免扣留卡 ×"+p.jailCards:"")+'</p>'+
   '<div class="mbtns">'+
   (p.jailCards?'<button class="gold" id="jCard">用免扣留卡</button>':"")+
-  '<button class="gold" id="jPay">交 ¥500 保释</button>'+
+  '<button class="gold" id="jPay">交 ¥1,000 保释</button>'+
   '<button id="jRoll">🎲 掷6碰运气</button></div>');
  function choose(c){hideModal();if(remote)sendAction({type:"jailChoice",choice:c});else jailChoice(p,c)}
  if($("jCard"))$("jCard").onclick=function(){choose("card")};
@@ -1531,8 +1538,8 @@ function jailChoiceModal(remote){
 function jailChoice(p,choice){
  G.pending=null;
  if(choice==="card"&&p.jailCards>0){p.jailCards--;p.jail=false;p.jailTurns=0;log(p.name+" 使用免扣留卡离开海关","good");updateUI();rollFor(p)}
- else if(choice==="pay"){log(p.name+" 交 ¥500 保释金离开海关");
-  pay(p,500,null,function(){if(p.bankrupt)return nextTurn();p.jail=false;p.jailTurns=0;G.phase="roll";updateUI();rollFor(p)},true)}
+ else if(choice==="pay"){log(p.name+" 交 ¥1,000 保释金离开海关");
+  pay(p,1000,null,function(){if(p.bankrupt)return nextTurn();p.jail=false;p.jailTurns=0;G.phase="roll";updateUI();rollFor(p)},true)}
  else rollFor(p);
 }
 
@@ -1592,7 +1599,7 @@ $("startBtn").onclick=function(){
   newGame(aiCount,startMoney,myToken,myName);
   log("🌍 环球大富翁开局！买下国家，向过境者收租！","good");
  }
- log("过起点领 ¥3,000 · 集齐同色地区租金翻倍 · 点国家看地契");
+ log("过起点领 ¥1,000 · 集齐同色地区租金翻倍 · 点国家看地契");
  updateUI();burst(500,470);sfx("win");
 };
 $("continueBtn").onclick=function(){if(!loadGame())toast("存档读取失败")};
@@ -1650,7 +1657,7 @@ $("rulesBtn").onclick=function(){showModal('<h2>🌍 玩法说明</h2><p style="
  '💸 别人踩到你的国家要交过境租金；集齐同色地区租金翻倍，建设升级（小镇→城市→摩天楼→地标塔→超级地标）租金暴涨。<br>'+
  '🏗️ 轮到你掷骰前可点「建设/资产」建房、抵押、赎回；🤝 可向其他玩家报价交易。<br>'+
  '✈️ 交通枢纽集齐越多租金越高；⚡公共事业按骰子点数收费。<br>'+
- '🛂 只有一个骰子：掷6再掷一次，连掷三次6进海关；海关可用免扣留卡、¥500保释或掷6出狱。<br>'+
+ '🛂 只有一个骰子：掷6再掷一次，连掷三次6进海关；海关可用免扣留卡、¥1,000保释或掷6出狱。<br>'+
  '⚓ 税款进入奖金池，踩免税港全部拿走。资金为负须变卖资产，还不上就破产。<br>'+
  '🏆 把所有对手的钱全部赢光、最后一个没破产的人称霸全球！<br><br>'+
  '🌐 <b>联机</b>：房主创建房间拿到5位数字邀请码，朋友输入数字加入，房主点开始。最多5人真人对战、不补AI，掉线AI接管。</p>'+
