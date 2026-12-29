@@ -26,7 +26,7 @@ button.small{padding:8px 11px;font-size:12.5px;border-radius:8px;min-height:42px
 .menuBtn{display:block;width:100%;margin:9px 0;padding:15px;font-size:17px;border-radius:14px}
 #layout{display:flex;gap:12px;max-width:1280px;margin:0 auto;padding:0 10px 14px;align-items:flex-start}
 #boardWrap{flex:1 1 auto;min-width:0;text-align:center}
-#board{width:min(96vw,calc(100vh - 120px),820px);height:min(96vw,calc(100vh - 120px),820px);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 3px #d9a441,0 0 0 6px #6e4d10;background:#0d3a5f;touch-action:manipulation}
+#board{transform:translateZ(0);width:min(96vw,calc(100vh - 120px),820px);height:min(96vw,calc(100vh - 120px),820px);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 3px #d9a441,0 0 0 6px #6e4d10;background:#0d3a5f;touch-action:manipulation}
 #side{width:320px;flex:0 0 320px;display:flex;flex-direction:column;gap:10px}
 .card{background:rgba(10,38,66,.88);border:1px solid rgba(120,190,255,.28);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #players{display:flex;flex-direction:column;gap:7px}
@@ -367,7 +367,7 @@ body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height
  </div>
  <p style="text-align:left;background:rgba(255,211,77,.1);border:1px solid rgba(255,211,77,.35);border-radius:12px;padding:10px 14px">
  <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 集齐同色国家后点「建设」升级，租金暴涨；总资产先到 ¥90,000 或熬到其他人破产就赢</p>
- <p style="font-size:12px;color:#ffd34d">版本 20:16 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥2,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
+ <p style="font-size:12px;color:#ffd34d">版本 20:18 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥2,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
 </div></div>
 
 <div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
@@ -433,7 +433,7 @@ var FATE=[
 
 /* ---------- 国旗资产（flagcdn 现成图，加载失败回退 emoji） ---------- */
 var CODES={"泰国":"th","越南":"vn","印度尼西亚":"id","印度":"in","土耳其":"tr","埃及":"eg","希腊":"gr","西班牙":"es","意大利":"it","法国":"fr","德国":"de","英国":"gb","荷兰":"nl","瑞士":"ch","加拿大":"ca","墨西哥":"mx","巴西":"br","澳大利亚":"au","日本":"jp","韩国":"kr","中国":"cn","美国":"us"};
-TILES.forEach(function(t){if(t.type==="country"&&CODES[t.name]){var im=new Image();im.crossOrigin="anonymous";im.onload=function(){t._img=im;drawStatic()};im.src="https://flagcdn.com/w160/"+CODES[t.name]+".png"}});
+TILES.forEach(function(t){if(t.type==="country"&&CODES[t.name]){var im=new Image();im.crossOrigin="anonymous";im.onload=function(){t._img=im;clearTimeout(window._flagT);window._flagT=setTimeout(drawStatic,350)};im.src="https://flagcdn.com/w160/"+CODES[t.name]+".png"}});
 
 /* ---------- 全局状态 ---------- */
 var G=null, SPEED=1, SOUND=true, particles=[], floaters=[], planeT=0;
@@ -573,8 +573,11 @@ function drawTileBase(c,i){
  c.restore();
 }
 var _frame=0;
-function drawDynamic(){
- if((++_frame%150)===0)drawStatic();
+function drawDynamic(ts){
+ var _busy=G&&G.players.some(function(p){return p._moving})||particles.length||floaters.length;
+ if(ts&&window._lastDraw&&ts-window._lastDraw<(_busy?15:32)){requestAnimationFrame(drawDynamic);return}
+ window._lastDraw=ts||0;
+ if((++_frame%1800)===0&&!document.hidden)drawStatic();
  ctx.clearRect(0,0,1000,1000);ctx.drawImage(staticCv,0,0);
  planeT+=0.006;
  /* 绕地球的飞机航线 */
@@ -584,33 +587,42 @@ function drawDynamic(){
  var py=470+Math.cos(planeT)*238*Math.sin(-0.32)+Math.sin(planeT)*96*Math.cos(-0.32);
  ctx.font="30px serif";ctx.textAlign="center";ctx.fillText("✈️",px,py);ctx.restore();
  if(!G){requestAnimationFrame(drawDynamic);return}
+ /* 建筑/业主层缓存：归属或等级变化才重画 */
+ var _osig=G.props.map(function(pr){return pr.owner+","+pr.houses+","+(pr.mortgaged?1:0)}).join(";")+"|"+NET.myIdx;
+ if(_osig!==window._ownerSig){window._ownerSig=_osig;
+  if(!window._ownerCv){window._ownerCv=document.createElement("canvas");window._ownerCv.width=window._ownerCv.height=1000}
+  var oc=window._ownerCv.getContext("2d");oc.clearRect(0,0,1000,1000);
  /* 建筑模型层 + 归属 */
  for(var i=0;i<40;i++){var t=TILES[i],pr=G.props[i];if(!isProp(t)||pr.owner<0)continue;
   var r=tileRect(i),owner=G.players[pr.owner];
-  ctx.globalAlpha=0.20;ctx.fillStyle=owner.color;ctx.fillRect(r.x,r.y,r.w,r.h);ctx.globalAlpha=1;
-  ctx.strokeStyle=owner.color;ctx.lineWidth=8;ctx.strokeRect(r.x+4,r.y+4,r.w-8,r.h-8);
-  if(pr.owner===NET.myIdx){ctx.strokeStyle="rgba(255,211,77,"+(0.65+0.35*Math.sin(Date.now()/260))+")";ctx.lineWidth=3;ctx.strokeRect(r.x+10,r.y+10,r.w-20,r.h-20)}
-  if(pr.mortgaged){ctx.fillStyle="rgba(60,60,60,.55)";ctx.fillRect(r.x,r.y,r.w,r.h);
-   ctx.fillStyle="#fff";ctx.font="700 16px sans-serif";ctx.textAlign="center";ctx.fillText("已抵押",r.x+r.w/2,r.y+r.h/2);continue}
+  oc.globalAlpha=0.20;oc.fillStyle=owner.color;oc.fillRect(r.x,r.y,r.w,r.h);oc.globalAlpha=1;
+  oc.strokeStyle=owner.color;oc.lineWidth=8;oc.strokeRect(r.x+4,r.y+4,r.w-8,r.h-8);
+  if(pr.mortgaged){oc.fillStyle="rgba(60,60,60,.55)";oc.fillRect(r.x,r.y,r.w,r.h);
+   oc.fillStyle="#fff";oc.font="700 16px sans-serif";oc.textAlign="center";oc.fillText("已抵押",r.x+r.w/2,r.y+r.h/2);continue}
   if(t.type==="country"&&pr.houses>0){
    var n=pr.houses,hotel=n===5,count=hotel?1:n;
-   ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);
-   ctx.rotate(r.side===1?Math.PI/2:(r.side===3?-Math.PI/2:(r.side===2?Math.PI:0)));
+   oc.save();oc.translate(r.x+r.w/2,r.y+r.h/2);
+   oc.rotate(r.side===1?Math.PI/2:(r.side===3?-Math.PI/2:(r.side===2?Math.PI:0)));
    var bw=hotel?28:15,bh=hotel?32:18+n*4,tot=count*bw+(count-1)*3;
    for(var k=0;k<count;k++)
     drawBuilding(ctx,-tot/2+k*(bw+3),-36,bw,bh,hotel?"#c0392b":owner.color,i*3+k,hotel);
-   ctx.restore();
+   oc.restore();
   }
   /* 业主徽章：座驾圆牌钉在格子内侧角，谁的地一眼认出 */
-  ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);
-  ctx.rotate(r.side===1?Math.PI/2:(r.side===3?-Math.PI/2:(r.side===2?Math.PI:0)));
+  oc.save();oc.translate(r.x+r.w/2,r.y+r.h/2);
+  oc.rotate(r.side===1?Math.PI/2:(r.side===3?-Math.PI/2:(r.side===2?Math.PI:0)));
   var _bw2=(r.side===1||r.side===3)?r.h:r.w;
-  ctx.fillStyle=owner.color;ctx.beginPath();ctx.arc(_bw2/2-15,-58,14,0,7);ctx.fill();
-  ctx.strokeStyle=pr.owner===NET.myIdx?"#ffd34d":"#fff";ctx.lineWidth=pr.owner===NET.myIdx?4:2.5;ctx.stroke();
-  ctx.font="16px serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(owner.token,_bw2/2-15,-57);ctx.textBaseline="alphabetic";
-  ctx.restore();
+  oc.fillStyle=owner.color;oc.beginPath();oc.arc(_bw2/2-15,-58,14,0,7);oc.fill();
+  oc.strokeStyle=pr.owner===NET.myIdx?"#ffd34d":"#fff";oc.lineWidth=pr.owner===NET.myIdx?4:2.5;oc.stroke();
+  oc.font="16px serif";oc.textAlign="center";oc.textBaseline="middle";
+  oc.fillText(owner.token,_bw2/2-15,-57);oc.textBaseline="alphabetic";
+  oc.restore();
  }
+ }
+ ctx.drawImage(window._ownerCv,0,0);
+ /* 我的地金色呼吸框（动态，只画自己的几块） */
+ ctx.strokeStyle="rgba(255,211,77,"+(0.65+0.35*Math.sin(Date.now()/260))+")";ctx.lineWidth=3;
+ for(var _mi=0;_mi<40;_mi++){if(G.props[_mi].owner===NET.myIdx){var _mr=tileRect(_mi);ctx.strokeRect(_mr.x+10,_mr.y+10,_mr.w-20,_mr.h-20)}}
  /* 当前格高亮 */
  if(!G.over){var cr=tileRect(cur().pos);ctx.strokeStyle="rgba(255,211,77,"+(0.55+0.4*Math.sin(Date.now()/220))+")";ctx.lineWidth=3;ctx.strokeRect(cr.x+3,cr.y+3,cr.w-6,cr.h-6)}
  /* 棋子层：同格聚在方格正中间，立体棋子+名字标签 */
@@ -693,6 +705,8 @@ function updateUI(){
  if(!G)return;
  if(NET.mode==="pass"&&!cur().isAI)NET.myIdx=G.turn;
  if(G.pending&&!G.pending.id)G.pending.id=(G._pendSeq=(G._pendSeq||0)+1);
+ var _psig=G.turn+"|"+G.players.map(function(p){return p.money+","+p.pos+","+(p.jail?1:0)+","+(p.bankrupt?1:0)+","+(p.jailCards||0)}).join(";")+"|"+G.props.map(function(pr){return pr.owner}).join(",");
+ if(_psig!==window._pSig){window._pSig=_psig;
  $("players").innerHTML=G.players.map(function(p,i){
   var cnt=G.props.filter(function(pr){return pr.owner===i}).length;
   var diff=p._pm===undefined?0:p.money-p._pm;var mCls=diff>0?" mUp":(diff<0?" mDown":"");p._pm=p.money;
@@ -700,7 +714,7 @@ function updateUI(){
    '<div class="avatar" style="background:'+p.color+'">'+p.token+'</div><div class="pinfo">'+
    '<div class="pname">'+p.name+(i===NET.myIdx?"（你）":"")+(p.isAI?" · AI":"")+(p.jail?" 🔒海关":"")+(p.bankrupt?" 💀破产":"")+'</div>'+
    '<div class="pmeta">'+TILES[p.pos].name+' · '+cnt+' 处资产'+(p.stats&&p.stats.rentIn?' · 收租'+fmt(p.stats.rentIn):"")+(p.jailCards?" · 免扣留卡×"+p.jailCards:"")+'</div><div class="pbar"><i style="width:'+clamp(assetsOf(p)/900,0,100)+'%"></i></div></div>'+
-   '<div class="pmoney'+mCls+'"'+(p.money<0?' style="color:#ff9a9a"':"")+'>'+fmt(p.money)+'<small>总资产 '+fmt(assetsOf(p))+'</small></div>'+(diff?'<span class="delta '+(diff>0?"up":"down")+'">'+(diff>0?"+":"")+fmt(diff)+'</span>':"")+'</div>'}).join("");
+   '<div class="pmoney'+mCls+'"'+(p.money<0?' style="color:#ff9a9a"':"")+'>'+fmt(p.money)+'<small>总资产 '+fmt(assetsOf(p))+'</small></div>'+(diff?'<span class="delta '+(diff>0?"up":"down")+'">'+(diff>0?"+":"")+fmt(diff)+'</span>':"")+'</div>'}).join(""); }
  var p=cur();
  $("turnBar").innerHTML=G.over?"🏆 游戏结束":("第 "+G.round+" 轮 · 轮到 <span style='color:"+p.color+"'>"+p.token+" "+p.name+"</span>"+(p.jail?"（海关扣留中）":""));
  $("potInfo").textContent="免税港奖金池 "+fmt(G.pot);
@@ -1169,7 +1183,7 @@ function broadcastState(){if(NET.mode!=="host"||!G)return;
  if(_bsT)return;_bsT=setTimeout(function(){_bsT=null;
   var st=JSON.parse(JSON.stringify(G));delete st.history;delete st._creditor;
   st.players.forEach(function(q){delete q._pm;delete q._rd});
-  broadcast({type:"state",state:st})},90)}
+  broadcast({type:"state",state:st})},160)}
 function sendAction(a){if(NET.hostConn&&NET.hostConn.open){NET.hostConn.send({type:"action",action:a});return true}
  toast("⚠️ 连接中断，操作未发出");return false}
 function roomId(code){return "glbdfw-"+code.toLowerCase()}
