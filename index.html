@@ -82,7 +82,7 @@ table.rent td:last-child{text-align:right;color:#ffd34d;font-weight:700}
 .assetRow .grow{flex:1;min-width:0}
 select,input[type=number],input[type=text]{font-size:16px;min-height:42px;padding:8px;border-radius:8px;border:1px solid #5aa7e8;background:#0a2a4a;color:#fff;font-size:14px;max-width:100%}
 .setRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:14px;text-align:left}
-#toast{position:fixed;left:50%;bottom:110px;pointer-events:none;transform:translateX(-50%);background:rgba(6,24,44,.94);border:1.5px solid #ffd34d;color:#fff;padding:11px 20px;border-radius:14px;font-size:16px;font-weight:700;z-index:60;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5);text-align:center;max-width:92vw}
+#toast{position:fixed;left:50%;bottom:110px;font-size:17px;line-height:1.5;pointer-events:none;transform:translateX(-50%);background:rgba(6,24,44,.94);border:1.5px solid #ffd34d;color:#fff;padding:11px 20px;border-radius:14px;font-size:16px;font-weight:700;z-index:60;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5);text-align:center;max-width:92vw}
 @media(max-width:900px){
  #layout{flex-direction:column;padding:0 6px 10px}
  #board{width:98vw;height:98vw}
@@ -148,7 +148,7 @@ select,input[type=number],input[type=text]{font-size:16px;min-height:44px}
  #side>.card:first-child{order:2}
  #side>.card:last-child{order:3;margin-bottom:0}
  #turnBar{font-size:14px}
- #coach{font-size:12px;line-height:1.4;padding:5px 8px;margin-top:6px;max-height:38px;overflow:hidden}
+ #coach{font-size:12px;line-height:1.4;padding:5px 8px;margin-top:6px;}
  #diceRow{margin:6px 0}.die{width:52px;height:52px;border-radius:11px}.pip{width:9px;height:9px}
  #ctrl{gap:0}
  #ctrl button{flex:1 1 21%;margin:0 3px 6px;padding:8px 2px;font-size:12px;min-height:44px;white-space:nowrap}
@@ -189,7 +189,7 @@ select,input[type=number],input[type=text]{font-size:16px;min-height:44px}
  .avatar{width:27px;height:27px;flex:0 0 27px;font-size:14px}
  .pname{font-size:12px}.pmeta{display:none}.pmoney{font-size:12.5px}.pmoney small{display:none}
  #turnBar{font-size:14px}
- #coach{font-size:12px;line-height:1.35;padding:5px 7px;margin-top:5px;max-height:34px;overflow:hidden}
+ #coach{font-size:12px;line-height:1.35;padding:5px 7px;margin-top:5px;}
  #diceRow{margin:5px 0}.die{width:46px;height:46px}.pip{width:8px;height:8px}
  #ctrl{gap:0}
  #ctrl button{flex:1 1 44%;margin:0 3px 6px;min-height:42px;padding:7px 5px;font-size:13px;white-space:nowrap}
@@ -242,7 +242,7 @@ body.fs-sim .avatar{width:27px;height:27px;flex:0 0 27px;font-size:14px}
 body.fs-sim .pname{font-size:12px}body.fs-sim .pmeta{display:none}
 body.fs-sim .pmoney{font-size:12.5px}body.fs-sim .pmoney small{display:none}
 body.fs-sim #turnBar{font-size:14px}
-body.fs-sim #coach{font-size:12px;line-height:1.35;padding:5px 7px;margin-top:5px;max-height:34px;overflow:hidden}
+body.fs-sim #coach{font-size:12px;line-height:1.35;padding:5px 7px;margin-top:5px;}
 body.fs-sim #diceRow{margin:5px 0}
 body.fs-sim .die{width:46px;height:46px}body.fs-sim .pip{width:8px;height:8px}
 body.fs-sim #ctrl{gap:0}
@@ -367,7 +367,7 @@ body.fs-sim #cardDraw{left:50%;top:50%;right:auto;bottom:auto;width:100vh;height
  </div>
  <p style="text-align:left;background:rgba(255,211,77,.1);border:1px solid rgba(255,211,77,.35);border-radius:12px;padding:10px 14px">
  <b style="color:#ffd34d">新手三步：</b><br>① 轮到你点「掷骰子」前进<br>② 踩到没人要的国家就买下，别人路过给你交租<br>③ 集齐同色国家后点「建设」升级，租金暴涨；总资产先到 ¥90,000 或熬到其他人破产就赢</p>
- <p style="font-size:12px;color:#ffd34d">版本 19:49 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥2,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
+ <p style="font-size:12px;color:#ffd34d">版本 20:16 · 5人联机 · 抽牌动画版</p><p style="font-size:12px;color:#8fb8da">过起点领 ¥2,000 · 掷6再掷一次 · 连掷三次6进海关 · 踩免税港拿走奖金池</p>
 </div></div>
 
 <div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
@@ -587,18 +587,29 @@ function drawDynamic(){
  /* 建筑模型层 + 归属 */
  for(var i=0;i<40;i++){var t=TILES[i],pr=G.props[i];if(!isProp(t)||pr.owner<0)continue;
   var r=tileRect(i),owner=G.players[pr.owner];
-  ctx.strokeStyle=owner.color;ctx.lineWidth=4;ctx.strokeRect(r.x+2,r.y+2,r.w-4,r.h-4);
+  ctx.globalAlpha=0.20;ctx.fillStyle=owner.color;ctx.fillRect(r.x,r.y,r.w,r.h);ctx.globalAlpha=1;
+  ctx.strokeStyle=owner.color;ctx.lineWidth=8;ctx.strokeRect(r.x+4,r.y+4,r.w-8,r.h-8);
+  if(pr.owner===NET.myIdx){ctx.strokeStyle="rgba(255,211,77,"+(0.65+0.35*Math.sin(Date.now()/260))+")";ctx.lineWidth=3;ctx.strokeRect(r.x+10,r.y+10,r.w-20,r.h-20)}
   if(pr.mortgaged){ctx.fillStyle="rgba(60,60,60,.55)";ctx.fillRect(r.x,r.y,r.w,r.h);
    ctx.fillStyle="#fff";ctx.font="700 16px sans-serif";ctx.textAlign="center";ctx.fillText("已抵押",r.x+r.w/2,r.y+r.h/2);continue}
   if(t.type==="country"&&pr.houses>0){
    var n=pr.houses,hotel=n===5,count=hotel?1:n;
    ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);
    ctx.rotate(r.side===1?Math.PI/2:(r.side===3?-Math.PI/2:(r.side===2?Math.PI:0)));
-   var bw=hotel?26:14,bh=hotel?26:13+n*3,tot=count*bw+(count-1)*3;
+   var bw=hotel?28:15,bh=hotel?32:18+n*4,tot=count*bw+(count-1)*3;
    for(var k=0;k<count;k++)
-    drawBuilding(ctx,-tot/2+k*(bw+3),-49,bw,bh,hotel?"#c0392b":GROUPS[t.group].color,i*3+k,hotel);
+    drawBuilding(ctx,-tot/2+k*(bw+3),-36,bw,bh,hotel?"#c0392b":owner.color,i*3+k,hotel);
    ctx.restore();
   }
+  /* 业主徽章：座驾圆牌钉在格子内侧角，谁的地一眼认出 */
+  ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);
+  ctx.rotate(r.side===1?Math.PI/2:(r.side===3?-Math.PI/2:(r.side===2?Math.PI:0)));
+  var _bw2=(r.side===1||r.side===3)?r.h:r.w;
+  ctx.fillStyle=owner.color;ctx.beginPath();ctx.arc(_bw2/2-15,-58,14,0,7);ctx.fill();
+  ctx.strokeStyle=pr.owner===NET.myIdx?"#ffd34d":"#fff";ctx.lineWidth=pr.owner===NET.myIdx?4:2.5;ctx.stroke();
+  ctx.font="16px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(owner.token,_bw2/2-15,-57);ctx.textBaseline="alphabetic";
+  ctx.restore();
  }
  /* 当前格高亮 */
  if(!G.over){var cr=tileRect(cur().pos);ctx.strokeStyle="rgba(255,211,77,"+(0.55+0.4*Math.sin(Date.now()/220))+")";ctx.lineWidth=3;ctx.strokeRect(cr.x+3,cr.y+3,cr.w-6,cr.h-6)}
@@ -668,7 +679,12 @@ function log(msg,cls){var el=$("log"),d=document.createElement("div");if(cls)d.c
  var stick=el.scrollHeight-el.scrollTop-el.clientHeight<40;el.appendChild(d);while(el.children.length>140)el.removeChild(el.firstChild);if(stick)el.scrollTop=el.scrollHeight;
  if(G){G.history=G.history||[];G.history.push("[第"+G.round+"轮] "+msg.replace(/<[^>]+>/g,""))}
  if(NET.mode==="host")broadcast({type:"log",msg:prefix+msg,cls:cls||""})}
-function toast(msg,ms){var t=$("toast");t.innerHTML=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},ms||1900)}
+var _toastQ=[],_toastBusy=false;
+function toast(msg,ms){_toastQ.push([msg,ms||3600]);if(_toastQ.length>4)_toastQ.shift();
+ if(_toastBusy)return;_toastBusy=true;
+ (function next(){var it=_toastQ.shift();if(!it){_toastBusy=false;$("toast").style.display="none";return}
+  var t=$("toast");t.innerHTML=it[0];t.style.display="block";
+  clearTimeout(t._h);t._h=setTimeout(next,it[1])})()}
 function netToast(msg){toast(msg);if(NET.mode==="host")broadcast({type:"toast",msg:msg})}
 function showModal(html){$("modalBox").innerHTML=html;$("modal").className="modal show"}
 function hideModal(){window._assetsOpen=false;$("modal").className="modal"}
@@ -707,8 +723,8 @@ function updateUI(){
  $("rollBtn").className=myTurn?"gold pulse":"gold";
  $("rollBtn").disabled=!myTurn;
  $("rollBtn").textContent=G.over?"游戏结束":(myTurn?(p.jail?"🎲 处理海关 / 掷骰":"🎲 掷骰子"):(p.isAI?"🤖 "+p.name+" 行动中…":"⏳ 等待 "+p.name+"…"));
- $("buildBtn").disabled=!(isMine(p)&&((G.phase==="roll"&&!G.pending)||G.phase==="debt"));
- $("tradeBtn").disabled=!(isMine(p)&&G.phase==="roll"&&!p.jail&&!G.pending);
+ $("buildBtn").disabled=!G||G.over;
+ $("tradeBtn").disabled=!G||G.over;
  if(NET.mode==="host")broadcastState();
 }
 function drawDice(n,el){var pos={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,22],[72,22],[28,50],[72,50],[28,78],[72,78]]};
@@ -1035,30 +1051,54 @@ function aiLiquidate(p,creditor){
 function canBuild(p,idx){var t=TILES[idx],pr=G.props[idx];
  if(t.type==="country"&&groupTiles(t.group).some(function(j){return G.props[j].mortgaged}))return false;
  if(t.type!=="country"||pr.owner!==G.players.indexOf(p)||pr.mortgaged||pr.houses>=5||!hasMonopoly(idx))return false;
- var minH=Math.min.apply(null,groupTiles(t.group).map(function(j){return G.props[j].houses}));
- return pr.houses<=minH&&p.money>=houseCost(t)}
+ return p.money>=houseCost(t)}
+function levelIcons(n){return n===0?"空地":("🏠".repeat(Math.min(n,4))+(n===5?"🌆":""))}
+function buildReason(p,i){var t=TILES[i],pr=G.props[i];
+ if(t.type!=="country")return "枢纽/事业不能建设，集齐同类租金更高";
+ if(pr.mortgaged)return "已抵押，先赎回才能建设";
+ if(pr.houses>=5)return "已满级【超级地标】";
+ if(!hasMonopoly(i)){var gt=groupTiles(t.group),own=gt.filter(function(j){return G.props[j].owner===G.players.indexOf(p)}).length;
+  var missing=gt.filter(function(j){return G.props[j].owner!==G.players.indexOf(p)}).map(function(j){
+   var o=G.props[j].owner;return TILES[j].name+(o>=0?"（"+G.players[o].name+"）":"（无主）")}).join("、");
+  return "集齐"+GROUPS[t.group].name+"才能建设：已拥有 "+own+"/"+gt.length+"，还差 "+missing+"，可点「交易」换过来"}
+ if(groupTiles(t.group).some(function(j){return G.props[j].mortgaged}))return "同色地区有抵押，先赎回才能建设";
+ if(p.money<houseCost(t))return "钱不够：建设需 "+fmt(houseCost(t))+"，你只有 "+fmt(p.money);
+ return ""}
 function openAssets(forced){window._assetsOpen=true;
  var p=G.players[NET.myIdx],idx=NET.myIdx;
  var mine=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner===idx});
- var html='<h2>🏗️ 我的资产</h2><p>资金 <b style="color:#ffd34d">'+fmt(p.money)+'</b>'+
+ var html='<h2>🏗️ 我的资产（随时可看可建）</h2><p>资金 <b style="color:#ffd34d">'+fmt(p.money)+'</b>'+
   (forced&&p.money<0?'<br><span style="color:#ff9a9a">⚠️ 欠债 '+fmt(-p.money)+'，必须变卖/抵押到资金≥0，或宣布破产</span>':"")+
-  '<br><span style="font-size:12px">集齐同色地区才能建设；建设须均衡升级；有建筑的地区不能抵押</span></p>';
+  '<br><span style="font-size:12px">集齐同色地区后点金色「升级」按钮建设，租金立刻大涨；棋盘上你的地是金框+你的座驾徽章</span></p>';
  if(!mine.length)html+='<p>还没有任何国家/枢纽，踩到无主之地时买下它！</p>';
- html+=mine.map(function(i){var t=TILES[i],pr=G.props[i];
-  var btns="";
-  if(canBuild(p,i))btns+='<button class="small gold" data-act="build" data-i="'+i+'">建设 '+fmt(houseCost(t))+'</button> ';
-  if(t.type==="country"&&pr.houses>0&&pr.houses===Math.max.apply(null,groupTiles(t.group).map(function(j){return G.props[j].houses})))btns+='<button class="small" data-act="sellhouse" data-i="'+i+'">卖建筑 +'+fmt(houseCost(t)/2)+'</button> ';
+ html+=mine.map(function(i){var t=TILES[i],pr=G.props[i],btns="",reason=buildReason(p,i);
+  if(t.type==="country"&&pr.houses<5){
+   if(canBuild(p,i))btns+='<button class="small gold" data-act="build" data-i="'+i+'" style="font-size:14px;padding:10px 14px">⬆️ 升级到'+LEVEL_NAMES[pr.houses+1]+' '+fmt(houseCost(t))+'</button> ';
+   else btns+='<div style="color:#ffb3b3;font-size:11.5px;line-height:1.45;margin:3px 0">🔒 '+reason+'</div>'}
+  if(t.type==="country"&&pr.houses>0)btns+='<button class="small" data-act="sellhouse" data-i="'+i+'">卖建筑 +'+fmt(houseCost(t)/2)+'</button> ';
   var groupHouses=t.type==="country"&&groupTiles(t.group).some(function(j){return G.props[j].houses>0});
   if(!pr.mortgaged&&!groupHouses)btns+='<button class="small" data-act="mortgage" data-i="'+i+'">抵押 +'+fmt(t.price/2)+'</button> ';
-  if(pr.mortgaged&&p.money>=t.price*0.55)btns+='<button class="small" data-act="redeem" data-i="'+i+'">赎回 '+fmt(t.price*0.55)+'</button> ';
-  return '<div class="assetRow"><span style="font-size:19px">'+(t.flag||t.icon)+'</span><span class="grow"><b>'+t.name+'</b> '+
-   (t.type==="country"?"· "+LEVEL_NAMES[pr.houses]:"")+(pr.mortgaged?" · 已抵押":"")+'<br><span style="color:#9fc6e8;font-size:11px">租金约 '+fmt(calcRent(i,4))+' · 价值 '+fmt(t.price)+'</span></span><span>'+btns+'</span></div>'}).join("");
+  if(pr.mortgaged)btns+='<button class="small gold" data-act="redeem" data-i="'+i+'" '+(p.money>=t.price*0.55?"":"disabled")+'>赎回 '+fmt(t.price*0.55)+'</button> ';
+  var rentNow=calcRent(i,4),rentNext=t.type==="country"&&pr.houses<5?rentTable(t)[pr.houses+1]:null;
+  return '<div class="assetRow" style="border-left:6px solid '+p.color+';padding-left:8px"><span style="font-size:20px">'+(t.flag||t.icon)+'</span><span class="grow"><b>'+t.name+'</b> '+
+   (t.type==="country"?"· "+levelIcons(pr.houses)+" "+LEVEL_NAMES[pr.houses]+"（"+pr.houses+"/5级）":"")+(pr.mortgaged?" · 已抵押":"")+
+   '<br><span style="color:#9fc6e8;font-size:11.5px">当前租金 '+fmt(rentNow)+(rentNext?' → 升级后 <b style="color:#8df0b2">'+fmt(rentNext)+'</b>':"")+' · 价值 '+fmt(t.price)+'</span></span><span>'+btns+'</span></div>'}).join("");
+ /* 全玩家资产总览：谁的房子一目了然 */
+ html+='<h2 style="margin-top:16px">👀 全部玩家资产</h2>';
+ html+=G.players.map(function(q,qi){
+  var props=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner===qi});
+  var list=props.length?props.map(function(i){var t=TILES[i],pr=G.props[i];
+   return (t.flag||t.icon)+t.name+(pr.houses?" "+levelIcons(pr.houses)+LEVEL_NAMES[pr.houses]:"")+(pr.mortgaged?"(抵押)":"")+" 租"+fmt(calcRent(i,4))}).join("<br>"):"暂无资产";
+  return '<div style="text-align:left;border:2px solid '+q.color+';border-radius:12px;padding:8px 12px;margin:8px 0;background:rgba(255,255,255,.05)">'+
+   '<b style="color:'+q.color+'">'+q.token+" "+q.name+(qi===idx?"（你）":"")+'</b> · 资金 '+fmt(q.money)+' · '+props.length+' 处资产<br>'+
+   '<span style="font-size:12.5px;line-height:1.7">'+list+'</span></div>'}).join("");
  html+='<div class="mbtns">';
  if(forced&&p.money<0)html+='<button class="danger" id="bankruptBtn">💀 宣布破产</button>';
  html+='<button class="gold" id="assetClose">'+(forced?(p.money>=0?"还清了，继续游戏":"关闭"):"关闭")+'</button></div>';
  showModal(html);
  Array.prototype.forEach.call(document.querySelectorAll("[data-act]"),function(b){
-  b.onclick=function(){assetAction(NET.myIdx,+b.getAttribute("data-i"),b.getAttribute("data-act"));openAssets(forced)}});
+  b.onclick=function(){assetAction(NET.myIdx,+b.getAttribute("data-i"),b.getAttribute("data-act"));
+   setTimeout(function(){openAssets(forced)},NET.mode==="join"?450:0)}});
  $("assetClose").onclick=function(){hideModal();
   if(forced&&G.phase==="debt"){if(NET.mode==="join")sendAction({type:"debtDone"});
    else if(p.money>=0)finishDebt(p);else{toast("资金仍为负，必须变卖或破产");openAssets(true)}}};
@@ -1070,7 +1110,7 @@ function assetAction(playerIdx,i,act){
  var p=G.players[playerIdx],t=TILES[i],pr=G.props[i];
  if(pr.owner!==playerIdx)return;
  if(act==="build"&&canBuild(p,i)){p.money-=houseCost(t);pr.houses++;log("🏗️ "+p.name+" 把 "+t.name+" 建设到【"+LEVEL_NAMES[pr.houses]+"】",isMine(p)?"me":"");sfx("build");var c=tileCenter(i);burst(c.x,c.y)}
- else if(act==="sellhouse"&&pr.houses>0&&pr.houses===Math.max.apply(null,groupTiles(t.group).map(function(j){return G.props[j].houses}))){pr.houses--;p.money+=houseCost(t)/2;log(p.name+" 变卖 "+t.name+" 一级建筑");sfx("coin")}
+ else if(act==="sellhouse"&&pr.houses>0&&pr.houses>0){pr.houses--;p.money+=houseCost(t)/2;log(p.name+" 变卖 "+t.name+" 一级建筑");sfx("coin")}
  else if(act==="mortgage"&&!pr.mortgaged&&pr.houses===0&&(t.type!=="country"||groupTiles(t.group).every(function(j){return G.props[j].houses===0}))){pr.mortgaged=true;p.money+=t.price/2;log(p.name+" 抵押 "+t.name+" 得 "+fmt(t.price/2));sfx("coin")}
  else if(act==="redeem"&&pr.mortgaged&&p.money>=t.price*0.55){pr.mortgaged=false;p.money-=t.price*0.55;log(p.name+" 赎回 "+t.name);sfx("buy")}
  updateUI();
@@ -1080,7 +1120,9 @@ function openTrade(){
  var p=G.players[NET.myIdx],idx=NET.myIdx;
  var mine=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner===idx&&G.props[i].houses===0&&!G.props[i].mortgaged});
  var theirs=G.props.map(function(pr,i){return i}).filter(function(i){return G.props[i].owner>=0&&G.props[i].owner!==idx&&G.props[i].houses===0&&!G.props[i].mortgaged});
- if(!mine.length||!theirs.length){toast("交易需要双方都有无建筑的资产");return}
+ if(!mine.length||!theirs.length){
+  showModal('<h2>🤝 交易</h2><p style="text-align:left">现在还不能交易：<br>· 你可交易的资产（无建筑、未抵押）：<b>'+mine.length+' 处</b><br>· 对方可交易的资产：<b>'+theirs.length+' 处</b><br><br>双方各至少有 1 处无建筑资产才能报价。有建筑的国家要先在「建设/资产」里卖掉建筑才能交易。</p><div class="mbtns"><button class="gold" onclick="hideModal()">知道了</button></div>');
+  return}
  showModal('<h2>🤝 发起交易</h2><p>用你的资产 + 现金，换对方的资产。<br>AI 会按价值判断，联机真人会收到弹窗决定。</p>'+
   '<div class="setRow"><span>我出</span><select id="tradeMine">'+mine.map(function(i){return '<option value="'+i+'">'+TILES[i].name+'（'+fmt(TILES[i].price)+'）</option>'}).join("")+'</select></div>'+
   '<div class="setRow"><span>加现金</span><input type="number" id="tradeCash" value="0" min="0" step="100" style="width:130px"></div>'+
@@ -1418,8 +1460,8 @@ function handleRemoteAction(playerIdx,a){
  else if(a.type==="buy"&&G.pending&&G.pending.type==="buy"&&G.pending.player===playerIdx){
   var idx=G.pending.tile;G.pending=null;
   if(a.yes&&p.money>=TILES[idx].price){buyProp(p,idx,TILES[idx].price);afterAction(p)}else auction(p,idx)}
- else if(a.type==="asset"&&G.turn===playerIdx&&(G.phase==="debt"||(G.phase==="roll"&&!G.pending))&&TILES[a.tile]&&isProp(TILES[a.tile])){assetAction(playerIdx,a.tile,a.act);updateUI()}
- else if(a.type==="trade"&&G.turn===playerIdx&&G.phase==="roll"&&!G.pending&&a.offer){a.offer.from=playerIdx;resolveTrade(a.offer)}
+ else if(a.type==="asset"&&TILES[a.tile]&&isProp(TILES[a.tile])){assetAction(playerIdx,a.tile,a.act);updateUI()}
+ else if(a.type==="trade"&&!G.pending&&a.offer){a.offer.from=playerIdx;resolveTrade(a.offer)}
  else if(a.type==="tradeAnswer"&&G.pending&&G.pending.type==="trade"&&G.pending.player===playerIdx){
   var offer=G.pending.offer;G.pending=null;
   if(a.yes)doTrade(offer);else{log("🤝 "+p.name+" 拒绝了交易报价","bad");updateUI()}}
